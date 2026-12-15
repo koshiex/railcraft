@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Railcraft · HoYoLAB",
+  "version": "1.0.0",
+  "description": "Переносит героев Honkai: Star Rail и надетые предметы из открытой Боевой хроники в локальный Railcraft по вашей команде.",
+  "devtools_page": "devtools.html",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnvp/s2DgRcQX5Mr77iQYulnvitMSI6CX1J6bsx7Sx0Lg/hN6XlRifFiul9JUxAYUgVovAi9qYmS1caFpFZGkUZlokUF9qKFfY74b14M9KYiTJ0R3i5B3QipQxzSNWP25JSTISS9bkql2zfnjzAoXnS2oH7rGXcZ/2/tnhogSdG14Iw0dC4DHdDHlw3dXB9gKBHWG3ptPbH95j4qVHlH8felGfsXWtVbCMKZh3D8N4p+KGkq7l5cWsuosYz7Xll9SQGfq42DUESK9+5ybWJReBGJFL1gfgevY3z6FfMpir+Cs1TMKzVRQRUrO0Ua4soh7aFVZDLolv21T5atEInPz4QIDAQAB",
+  "host_permissions": ["https://act.hoyolab.com/*"],
+  "externally_connectable": {
+    "matches": ["http://127.0.0.1/*", "http://localhost/*"]
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

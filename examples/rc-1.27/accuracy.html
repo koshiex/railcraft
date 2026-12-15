@@ -1,0 +1,521 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Railcraft · Сверка игровых чисел</title><style>*{box-sizing:border-box} :root{color-scheme:dark;--text:#edf3fc;--soft:#b8c6da;--accent:#78e7ce;--edge:#2c3b4f;--pad:clamp(18px,4vw,32px)}
+body{margin:0;color:var(--text);background:radial-gradient(ellipse 65% 38% at 76% 8%,#14313955,transparent),#0e141e;font:16px/1.53 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{width:min(100% - 36px,940px);margin:auto;padding-bottom:44px}
+header,.brand,.numbers,.barhead,.links{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.numbers,.barhead{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--edge);font-size:14px;color:var(--soft)}.brand{font-weight:750;font-size:22px;letter-spacing:-.7px;color:var(--text)}svg{width:34px}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3{line-height:1.15;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,58px);margin:8px 0 18px}h2{font-size:clamp(21px,3vw,27px);margin-bottom:10px}h3{font-size:21px;margin:7px 0 10px}
+p,.numbers{color:var(--soft)}small{color:var(--accent);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em}
+.intro{padding:clamp(28px,5vw,46px) 0 26px}.intro p{font-size:clamp(16px,2.5vw,20px);max-width:73ch}.intro strong{color:var(--text)}
+section{margin-bottom:32px}.chart{padding:var(--pad);background:#151e2b;border:1px solid var(--edge);border-radius:18px}
+.chart{background:linear-gradient(115deg,#172832,#141e2b 64%);border-color:#304847}a{color:var(--accent);font-weight:600;text-decoration-thickness:1px;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}a:focus-visible,summary:focus-visible{outline:3px solid #f9cc96;outline-offset:2px}
+nav,.evidence,footer{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px 20px;font-size:15px}
+nav a:first-child,.off .delta,.off .label:before{color:#ffbe94}.dots{margin:22px 0 12px;display:grid;grid-template-columns:repeat(19,1fr);gap:clamp(3px,1vw,8px)}.dots i{height:10px;background:var(--accent);border-radius:3px}.dots .miss{background:#ffbe94}
+section{margin:18px auto 42px;scroll-margin-top:10px}section>p{max-width:92ch}details{border-bottom:1px solid var(--edge);background:#151e2b}details:last-child{border:0}details[open]{background:#1a2635}
+summary{font-weight:660;cursor:pointer;list-style:none;padding:17px 20px}
+summary::-webkit-details-marker{display:none}summary:focus-visible{outline-offset:-3px}summary:hover{background:#202f40}
+.label:before,.group summary:before{content:'+';font:600 17px system-ui;display:inline-block;width:23px;color:var(--accent)}details[open] .label:before,.group[open] summary:before{content:'−'}
+.sample summary{display:grid;grid-template-columns:minmax(200px,1.05fr) minmax(348px,1fr);align-items:center;gap:14px}.table{border:1px solid var(--edge);overflow:hidden;border-radius:16px;margin:17px 0}
+.numbers{display:grid;grid-template-columns:1fr 1fr .87fr;gap:5px;font-size:15px;text-align:right;letter-spacing:-.02em}.numbers>span{display:flex;flex-direction:column;min-width:0;line-height:1.45}
+em{font-size:12px;color:var(--soft);font-weight:500;font-style:normal}.delta{color:var(--accent)}
+.context,.group>p,.group dl{margin:0 20px 20px;font-size:15px}.context p+p,.helper{margin-top:12px}.note,footer{color:var(--soft);font-size:14px}footer{border-top:1px solid var(--edge);justify-content:space-between;padding-top:18px}
+b,code{color:var(--text)}dl>div{display:grid;grid-template-columns:1fr 1.2fr 1.2fr .7fr;gap:8px 15px;border-top:1px solid #344559;padding:10px 0}
+dd{margin:0;color:var(--soft)}dt{font-weight:650}
+@media(max-width:760px){.sample summary,dl>div{grid-template-columns:1fr}.sample summary{gap:10px}.numbers{text-align:left;font-size:14px}.context,.group dl,.group>p{margin:0 15px 16px}summary{padding:15px}section{margin:8px auto 33px}dd{font-size:14px}.numbers>span:nth-child(2){text-align:center}.numbers>span:last-child{text-align:right}}
+@media(max-width:450px){.numbers{font-size:13px}main{width:calc(100% - 26px)}header{font-size:13px;padding:13px 0}.brand{font-size:19px}svg{width:29px}section>p{font-size:15px}nav{font-size:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px 4px}.context{font-size:14px}.intro small{display:block;line-height:1.6}}
+@media print{*{color:#15232e!important}body,details,.chart{background:white}.dots{print-color-adjust:exact}details{break-inside:avoid}.table{overflow:visible}main{width:100%}nav,footer{display:none}}@media(max-width:410px){#formula .numbers{grid-template-columns:1fr}#formula .numbers>span{flex-direction:row;justify-content:space-between;gap:7px;align-items:baseline}}</style></head>
+<body><main id="top">
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 31 15 9h16l-4.2 7H19l-9 15H2Z" fill="#78E7CE"/>
+<path d="M15 31 22 19h13l-4 7h-5l4 7h-9l-1.8-3.2-.7 1.2H15Z" fill="#E5F9FF"/>
+<path d="M35 1c.6 5.2 1.8 6.4 7 7-5.2.6-6.4 1.8-7 7-.6-5.2-1.8-6.4-7-7 5.2-.6 6.4-1.8 7-7Z" fill="#78E7CE"/>
+</svg>Railcraft</div><span>HSR 4.7 · rc-1.27</span></header>
+<div class="intro"><small>Проверка формул · 15&nbsp;декабря&nbsp;2026</small>
+<h1>Сверка игровых чисел</h1>
+<p>В <strong>20 из 24 замеров</strong> по опубликованным скриншотам расчёт отличается от числа в игре не больше чем на единицу. Самое большое отклонение — 4,41 единицы урона у Дань Хэна.</p>
+<div class="dots" aria-hidden="true"><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i></div>
+<nav><a href="#delta">4 расхождения</a><a href="#direct">20 в допуске</a><a href="#field">Записи боёв</a><a href="#formula">Другие проверки</a></nav>
+</div>
+<section id="delta"><h2>За пределами допуска</h2><p>В расчёт подставлены характеристики, видимые на экране. Отрицательная разница означает, что Railcraft дал меньше урона. Откройте строку, чтобы увидеть условия и оригинал кадра.</p>
+<div class="table"><details class="sample off">
+    <summary><span class="label">Дань Хэн · крит сверхспособности</span>
+    <span class="numbers"><span><em>На экране</em>2 842</span>
+    <span><em>Railcraft</em>2 837,59</span>
+    <span class="delta"><em>Разница</em>-4,4057</span></span></summary>
+    <div class="context"><p>Дань Хэн ур. 50 критует сверхспособностью ур. 4 по цели ур. 39. Атака 1202, критический урон 76,9%, бонус ветра 18,6%, сопротивление 20%. Нет замедления, пробития и пробивания сопротивления.</p>
+    <p><b>Возможное объяснение.</b> Если взять сферу ветра 3★ +9 и след на 3,2%, получится 18,6901%. Два минимальных и четыре средних усиления критического урона 4★ дадут вместе с базой 76,9568%. При атаке от 1202 до 1203 это даёт диапазон 2 840,66–2 843,03. Исходная экипировка неизвестна.</p>
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18324159" target="_blank" rel="noreferrer">HoYoLAB&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/06/125476456/bfe59cc1fd9e0786cc20faa20ad76e6c_1809107552619005554.png" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/06/125476456/85dd16ecbac2f0adb98e9242d083892f_6996545915427904737.png" target="_blank" rel="noreferrer">Расчёт автора&nbsp;↗</a></p></div></details>
+<details class="sample off">
+    <summary><span class="label">Яо Гуан · урон таланта</span>
+    <span class="numbers"><span><em>На экране</em>3 635</span>
+    <span><em>Railcraft</em>3 633,83</span>
+    <span class="delta"><em>Разница</em>-1,1692</span></span></summary>
+    <div class="context"><p>Яо Гуан ур. 80 атакует цель ур. 76. Выделен только урон таланта Радости (20%) после базовой атаки. На экране он входит в общий урон 4313. В бою Радость 120%, два заряда таланта, критический урон 127,4%, уязвимость 10% + 16%, сопротивление 20%, стойкость цела.</p>
+    <p><b>Возможное объяснение.</b> В 16 возможных сборках 5★ с конусом «Приключения грибочков» S5 совпадают девять видимых параметров. При базе 50%, следе на 60% и отсутствии других источников критического урона его скрытое значение 127,496%. Урон таланта во всех 16 случаях 3 635,36. Исходная экипировка неизвестна.</p>
+
+    <p class="evidence"><a href="https://news.17173.com/content/04012026/095051478.shtml" target="_blank" rel="noreferrer">17173&nbsp;↗</a><a href="https://i.17173cdn.com/2fhnvk/YWxqaGBf/cms3/qjqgcJbtvdlyEbn.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample off">
+    <summary><span class="label">Зеле · Связывание, 5 слоёв</span>
+    <span class="numbers"><span><em>На экране</em>8 240</span>
+    <span><em>Railcraft</em>8 235,65</span>
+    <span class="delta"><em>Разница</em>-4,3476</span></span></summary>
+    <div class="context"><p>Уровни 60 и 50. Эффект пробития 4,6%, пять слоёв на цели с исходной стойкостью 100. В тексте автор округлил базу пробития до 1640. В таблице для ур. 60 значение 1640,3068.</p>
+    <p><b>Возможное объяснение.</b> Одно среднее усиление эффекта пробития реликвии 4★ даёт 4,6656%. Урон при таком значении 8 240,82. Исходная экипировка неизвестна.</p>
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/beef710fb6a1d5a78ccb7be09ae6ac0e_2613128671166234002.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample off">
+    <summary><span class="label">Первопроходец · Кровотечение</span>
+    <span class="numbers"><span><em>На экране</em>2 019</span>
+    <span><em>Railcraft</em>2 020,3</span>
+    <span class="delta"><em>Разница</em>+1,2998</span></span></summary>
+    <div class="context"><p>Уровни 60 и 50. Эффект пробития 70,6%. Берём второй тик Кровотечения после восстановления стойкости, для которого в статье использован множитель 0,9. Урон ограничен 7% максимального HP цели. Автор оценил HP в 35 245 и округлил множитель защиты до 0,533. Точное HP в источнике неизвестно.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/c0ec8459d5c9fe5c2bb76b81f9199209_265000167184826859.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details></div>
+<p class="note">Скрытые дроби могут объяснить часть расхождений. Полные данные о снаряжении авторов недоступны, поэтому все четыре результата остаются за пределами допуска.</p>
+</section>
+<section id="direct"><h2>В пределах одной единицы</h2><p>Здесь пять примеров из Prydwen, девять из публикации Nable, восстановление HP Фу Сюань, четыре показателя Наташи и Юньли при атаке Ауруматона и размер щита за 17 слоёв Хора. Два героя получили один и тот же массовый удар. Четыре их показателя относятся к одному событию. В каждой строке сравнивается одно число в указанных условиях.</p><div class="table"><details class="sample ">
+    <summary><span class="label">Тинъюнь · до пробития</span>
+    <span class="numbers"><span><em>На экране</em>312</span>
+    <span><em>Railcraft</em>311,51</span>
+    <span class="delta"><em>Разница</em>-0,4857</span></span></summary>
+    <div class="context"><p>Уровни 50. Атака 1062, базовая атака ур. 2, сопротивление 20%. Четыре части «Стрелка» дают ещё 10% к базовой атаке. Бонус электрического урона 25,8%, без следа на 40%.</p>
+
+    <p>Отдельные числа на экране — 93, 218. Расчёт по попаданиям — 93,45, 218,06.</p>
+    <p class="evidence"><a href="https://www.prydwen.gg/star-rail/guides/damage-formula/" target="_blank" rel="noreferrer">Prydwen&nbsp;↗</a><a href="https://cdn.prydwen.gg/images/honkai-star-rail/generic/damage_2.webp" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Тинъюнь · после пробития</span>
+    <span class="numbers"><span><em>На экране</em>346</span>
+    <span><em>Railcraft</em>346,13</span>
+    <span class="delta"><em>Разница</em>+0,127</span></span></summary>
+    <div class="context"><p>Уровни 50. Атака 1062, базовая атака ур. 2, сопротивление 20%. Четыре части «Стрелка» дают ещё 10% к базовой атаке. Бонус электрического урона 25,8%, без следа на 40%.</p>
+
+
+    <p class="evidence"><a href="https://www.prydwen.gg/star-rail/guides/damage-formula/" target="_blank" rel="noreferrer">Prydwen&nbsp;↗</a><a href="https://cdn.prydwen.gg/images/honkai-star-rail/generic/damage_3.webp" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Тинъюнь · слабость к электро</span>
+    <span class="numbers"><span><em>На экране</em>390</span>
+    <span><em>Railcraft</em>389,39</span>
+    <span class="delta"><em>Разница</em>-0,6071</span></span></summary>
+    <div class="context"><p>Уровни 50. Атака 1062, базовая атака ур. 2, сопротивление 0%. Четыре части «Стрелка» дают ещё 10% к базовой атаке. Бонус электрического урона 25,8%, без следа на 40%.</p>
+
+    <p>Отдельные числа на экране — 117, 273. Расчёт по попаданиям — 116,82, 272,58.</p>
+    <p class="evidence"><a href="https://www.prydwen.gg/star-rail/guides/damage-formula/" target="_blank" rel="noreferrer">Prydwen&nbsp;↗</a><a href="https://cdn.prydwen.gg/images/honkai-star-rail/generic/damage_4.webp" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Цинцюэ · до пробития</span>
+    <span class="numbers"><span><em>На экране</em>518</span>
+    <span><em>Railcraft</em>518,2</span>
+    <span class="delta"><em>Разница</em>+0,2007</span></span></summary>
+    <div class="context"><p>Уровни 50. Атака 1432, базовая атака ур. 3, сопротивление 20%. Четыре части «Стрелка» дают ещё 10% к базовой атаке. Бонус квантового урона 18,6% и усиление на 15%.</p>
+
+
+    <p class="evidence"><a href="https://www.prydwen.gg/star-rail/guides/damage-formula/" target="_blank" rel="noreferrer">Prydwen&nbsp;↗</a><a href="https://cdn.prydwen.gg/images/honkai-star-rail/generic/damage_6.webp" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Цинцюэ · слабость к кванту</span>
+    <span class="numbers"><span><em>На экране</em>648</span>
+    <span><em>Railcraft</em>647,75</span>
+    <span class="delta"><em>Разница</em>-0,2491</span></span></summary>
+    <div class="context"><p>Уровни 50. Атака 1432, базовая атака ур. 3, сопротивление 0%. Четыре части «Стрелка» дают ещё 10% к базовой атаке. Бонус квантового урона 18,6% и усиление на 15%.</p>
+
+
+    <p class="evidence"><a href="https://www.prydwen.gg/star-rail/guides/damage-formula/" target="_blank" rel="noreferrer">Prydwen&nbsp;↗</a><a href="https://cdn.prydwen.gg/images/honkai-star-rail/generic/damage_7.webp" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Сервал · Шок</span>
+    <span class="numbers"><span><em>На экране</em>441</span>
+    <span><em>Railcraft</em>441,22</span>
+    <span class="delta"><em>Разница</em>+0,2231</span></span></summary>
+    <div class="context"><p>Уровень 60, навык ур. 4, 1820 АТК, электрический урон +20,6%. Цель ур. 49 с целой стойкостью и сопротивлением 20%. Сверяем первый тик в 52% от атаки.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB · Nable&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/7de6671df6f11192457e649a4aeba818_7309100064322395499.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Хук · Горение</span>
+    <span class="numbers"><span><em>На экране</em>198</span>
+    <span><em>Railcraft</em>197,99</span>
+    <span class="delta"><em>Разница</em>-0,0072</span></span></summary>
+    <div class="context"><p>Уровень 40, навык ур. 3, 1294 АТК, огненный урон +32,3%. «Гав! Время прогулок!» S2 даёт ещё 20% по горящей цели. Цель ур. 49, сопротивление 20%, стойкость цела.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB · Nable&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/27acf941208ea014627bfe8331eeaec0_3127754496209104288.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Сампо · два слоя Выветривания</span>
+    <span class="numbers"><span><em>На экране</em>127</span>
+    <span><em>Railcraft</em>126,96</span>
+    <span class="delta"><em>Разница</em>-0,0438</span></span></summary>
+    <div class="context"><p>Уровень 40, талант ур. 3, 474 АТК, «Взгляд жертвы» S1. Равные уровни, сопротивление ветру 0%, стойкость цела. Два слоя по 24%. Проверяем величину тика при заданном числе слоёв.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB · Nable&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/85be47a245f2b5e26e82e713f00ca8b8_629012069405204386.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Зеле · квантовое пробитие</span>
+    <span class="numbers"><span><em>На экране</em>412</span>
+    <span><em>Railcraft</em>411,78</span>
+    <span class="delta"><em>Разница</em>-0,2174</span></span></summary>
+    <div class="context"><p>Герой ур. 60, противник ур. 50. Эффект пробития 4,6%, исходная стойкость 20. Сравниваем отдельный белый удар на кадре.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB · Nable&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/158abcdbd6d5c12b6fe6be390029661c_2094363138006470213.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Первопроходец · физическое пробитие</span>
+    <span class="numbers"><span><em>На экране</em>2 244</span>
+    <span><em>Railcraft</em>2 243,94</span>
+    <span class="delta"><em>Разница</em>-0,0603</span></span></summary>
+    <div class="context"><p>Герой ур. 60, противник ур. 50. Эффект пробития 42,5%, исходная стойкость 20. Урон прямой атаки исключён.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB · Nable&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/cff0a4f17ae678fd58cef71da544dfec_5071571087463518629.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Дань Хэн · ветряное пробитие</span>
+    <span class="numbers"><span><em>На экране</em>4 794</span>
+    <span><em>Railcraft</em>4 793,76</span>
+    <span class="delta"><em>Разница</em>-0,2362</span></span></summary>
+    <div class="context"><p>Герой ур. 60, противник ур. 50. Эффект пробития 35,3%, исходная стойкость 100, сопротивление ветру 0%.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB · Nable&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/7e0590d530701a0f5bf9dcdb75583807_1901415551353854413.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Дань Хэн · Выветривание от пробития</span>
+    <span class="numbers"><span><em>На экране</em>3 551</span>
+    <span><em>Railcraft</em>3 550,94</span>
+    <span class="delta"><em>Разница</em>-0,0638</span></span></summary>
+    <div class="context"><p>Элитная цель ур. 50. Три слоя, пока враг пробит. У Дань Хэна ур. 60 эффект пробития 35,3%.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB · Nable&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/9f675fab184f37b49eaf85134a156a12_6625632588478891333.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Сушан · Кровотечение от пробития</span>
+    <span class="numbers"><span><em>На экране</em>122</span>
+    <span><em>Railcraft</em>122,05</span>
+    <span class="delta"><em>Разница</em>+0,0544</span></span></summary>
+    <div class="context"><p>Сушан ур. 4, эффект пробития 31,1%. Для цели ур. 50 со стойкостью 100 срабатывает предел по уровню героя. Сравниваем второй тик после восстановления стойкости.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB · Nable&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/df41fcefa4b6fc48d66a32f06ad88963_1665956082744523285.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Зеле · Связывание, 4 слоя</span>
+    <span class="numbers"><span><em>На экране</em>2 197</span>
+    <span><em>Railcraft</em>2 196,17</span>
+    <span class="delta"><em>Разница</em>-0,826</span></span></summary>
+    <div class="context"><p>Герой ур. 60, противник ур. 50. Эффект пробития 4,6%, стойкость 20. После пробития ещё три атаки до срабатывания эффекта.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/18525394" target="_blank" rel="noreferrer">HoYoLAB · Nable&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2023/05/14/26950348/d158fb5388c7242a5f392feaa197e152_7321296286108713112.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Фу Сюань · восстановление HP</span>
+    <span class="numbers"><span><em>На экране</em>8 717</span>
+    <span><em>Railcraft</em>8 717,52</span>
+    <span class="delta"><em>Разница</em>+0,5213</span></span></summary>
+    <div class="context"><p>На экране после атаки 569 HP, после таланта 9 286 HP. Матрица ур. 8 поднимает максимум с 9 146 до 9 626. Талант ур. 8 возвращает 87,5% недостающих HP. Два предмета Скитальца добавляют 10% лечения. Кадр с максимумом взят из другого фрагмента той же статьи. Предполагаем, что экипировка не менялась. Задаём потерю HP до отметки 569, без расчёта исходного удара босса.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/28937559" target="_blank" rel="noreferrer">HoYoLAB · Фу Сюань&nbsp;↗</a><a href="https://upload-os-bbs.hoyolab.com/upload/2024/05/22/107763647/188cb6444091a8bd6017d0cf3f0447c9_8769877061030092645.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Наташа · урон от привратника</span>
+    <span class="numbers"><span><em>На экране</em>382</span>
+    <span><em>Railcraft</em>382,32</span>
+    <span class="delta"><em>Разница</em>+0,3171</span></span></summary>
+    <div class="context"><p>Массовая атака ауруматона. Обычный привратник ур. 80 и момент его первого хода выбраны для воспроизведения. Точный уровень, версия противника и предыдущие ходы на кадрах не видны. HP снизились с 6 618 до 6 236. Защита 837 + 330. Сравниваем разность двух целых показаний с допуском в единицу.</p>
+
+
+    <p class="evidence"><a href="https://news.17173.com/content/08012024/141801597.shtml" target="_blank" rel="noreferrer">17173 · Miyoushe&nbsp;↗</a><a href="https://i.17173cdn.com/2fhnvk/YWxqaGBf/cms3/GesvLVbsegjngmE.jpg!a-3-854x.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Юньли · урон от привратника</span>
+    <span class="numbers"><span><em>На экране</em>381</span>
+    <span><em>Railcraft</em>381,44</span>
+    <span class="delta"><em>Разница</em>+0,437</span></span></summary>
+    <div class="context"><p>Массовая атака ауруматона. Обычный привратник ур. 80 и момент его первого хода выбраны для воспроизведения. Точный уровень, версия противника и предыдущие ходы на кадрах не видны. HP снизились с 2 818 до 2 437. Защита 923 + 249. Сравниваем разность двух целых показаний с допуском в единицу.</p>
+
+
+    <p class="evidence"><a href="https://news.17173.com/content/08012024/141801597.shtml" target="_blank" rel="noreferrer">17173 · Miyoushe&nbsp;↗</a><a href="https://i.17173cdn.com/2fhnvk/YWxqaGBf/cms3/LRdAbtbsegjngjv.jpg!a-3-854x.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Наташа · энергия после атаки</span>
+    <span class="numbers"><span><em>На экране</em>7</span>
+    <span><em>Railcraft</em>6,75</span>
+    <span class="delta"><em>Разница</em>-0,25</span></span></summary>
+    <div class="context"><p>Массовая атака ауруматона. Обычный привратник ур. 80 и момент его первого хода выбраны для воспроизведения. Точный уровень, версия противника и предыдущие ходы на кадрах не видны. На экране 78 → 85 из 90. Базовые 5 за попадание умножаются на 1,35. Сравниваем разность двух целых показаний с допуском в единицу.</p>
+
+
+    <p class="evidence"><a href="https://news.17173.com/content/08012024/141801597.shtml" target="_blank" rel="noreferrer">17173 · Miyoushe&nbsp;↗</a><a href="https://i.17173cdn.com/2fhnvk/YWxqaGBf/cms3/GesvLVbsegjngmE.jpg!a-3-854x.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Юньли · энергия после атаки</span>
+    <span class="numbers"><span><em>На экране</em>26</span>
+    <span><em>Railcraft</em>26,25</span>
+    <span class="delta"><em>Разница</em>+0,25</span></span></summary>
+    <div class="context"><p>Массовая атака ауруматона. Обычный привратник ур. 80 и момент его первого хода выбраны для воспроизведения. Точный уровень, версия противника и предыдущие ходы на кадрах не видны. На экране 146 → 172 из 240. Получает 5 за попадание, 15 от таланта и 5 за обычную контратаку. Коэффициент восстановления 1,05. Сравниваем разность двух целых показаний с допуском в единицу.</p>
+
+
+    <p class="evidence"><a href="https://news.17173.com/content/08012024/141801597.shtml" target="_blank" rel="noreferrer">17173 · Miyoushe&nbsp;↗</a><a href="https://i.17173cdn.com/2fhnvk/YWxqaGBf/cms3/LRdAbtbsegjngjv.jpg!a-3-854x.jpg" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Хор · общий щит за 17 слоёв</span>
+    <span class="numbers"><span><em>На экране</em>42 456</span>
+    <span><em>Railcraft</em>42 456,65</span>
+    <span class="delta"><em>Разница</em>+0,6548</span></span></summary>
+    <div class="context"><p>Хор, ур. 82. На опубликованном кадре возле четвёртого героя видно 42 456 HP общего щита. В разборе указано 17 слоёв. Каждый добавляет 400% базовой силы атаки босса к остатку щита. Проверяем накопление без промежуточного расхода. Весь бой до кадра здесь не воспроизводится.</p>
+
+
+    <p class="evidence"><a href="https://news.17173.com/z/xqtd/content/05172024/221532674.shtml" target="_blank" rel="noreferrer">17173 · Miyoushe&nbsp;↗</a><a href="https://upload-bbs.miyoushe.com/upload/2024/05/17/258229537/9de875496b4dd89f7d6c15c457a1741c_3404304194117339670.png" target="_blank" rel="noreferrer">Кадр&nbsp;↗</a></p></div></details></div>
+<p class="note">Разница считается до округления. Замеры относятся к разным версиям игры. Эта небольшая выборка не измеряет точность для произвольного состава или целого боя. Сверка проведена без запуска игрового клиента.</p></section>
+<section id="field"><h2>Что видно на записях боёв</h2><p>В девяти примерах удалось сверить отдельные изменения счётчиков, урон, лечение, время или доли попаданий. Для восстановления всей ротации и экипировки сведений не хватает.</p>
+<div class="table"><details class="group"><summary>Навык Эона ★ Ахи · 4.7</summary><p>Кадры на 0, 4,8 и 6,1 с. Начальные значения заданы по записи. Эон E1S1 и Жемчуг S1 воспроизводят изменения. Без сигнатуры Эона Юмор и очки Волка остаются на 11 и 46. Полная экипировка автора неизвестна, поэтому 179 042 урона здесь не проверяем.</p><dl><div><dt>Сила желания</dt><dd>Ориентир <b>7 → 8</b></dd><dd>Расчёт <b>7 → 8</b></dd><dd>Допуск 0</dd></div><div><dt>Очки Волка</dt><dd>Ориентир <b>46 → 56</b></dd><dd>Расчёт <b>46 → 56</b></dd><dd>Допуск 0</dd></div><div><dt>Юмор</dt><dd>Ориентир <b>11 → 21</b></dd><dd>Расчёт <b>11 → 21</b></dd><dd>Допуск 0</dd></div><div><dt>Очки навыков</dt><dd>Ориентир <b>5 → 4 → 5</b></dd><dd>Расчёт <b>5 → 4 → 5</b></dd><dd>Допуск 0</dd></div><div><dt>Заряды Искры</dt><dd>Ориентир <b>2 → 2</b></dd><dd>Расчёт <b>2 → 2</b></dd><dd>Допуск 0</dd></div></dl><p class="evidence"><a href="https://www.taptap.cn/moment/869484520607321167?group_id=311675" target="_blank" rel="noreferrer">Источник&nbsp;↗</a><a href="https://img2-tc.tapimg.com/moment/etag/lqBVM0XUQ0SbJaBWpy0qC671uLMq_20261111073438.gif/_tap_ugc.gif" target="_blank" rel="noreferrer">Запись&nbsp;↗</a></p></details>
+<details class="group"><summary>Момент Ахи при входе в бой · 4.7</summary><p>Отдельная запись с 4,1 до 7,8 с. Учитываем 7 начальных очков Волка и Момент на 20. Силу желания проверяем сразу после действия Жемчуг.</p><dl><div><dt>Сила желания</dt><dd>Ориентир <b>5 → 6</b></dd><dd>Расчёт <b>5 → 6</b></dd><dd>Допуск 0</dd></div><div><dt>Заряды Искры</dt><dd>Ориентир <b>0 → 2</b></dd><dd>Расчёт <b>0 → 2</b></dd><dd>Допуск 0</dd></div><div><dt>Очки Волка</dt><dd>Ориентир <b>7 → 42</b></dd><dd>Расчёт <b>7 → 42</b></dd><dd>Допуск 0</dd></div></dl><p class="evidence"><a href="https://www.taptap.cn/moment/869484520607321167?group_id=311675" target="_blank" rel="noreferrer">Источник&nbsp;↗</a><a href="https://img2-tc.tapimg.com/moment/etag/lojwaJtQYBcIK3bpJiA1PYOnj0Eb_20261111073516.gif/_tap_ugc.gif" target="_blank" rel="noreferrer">Запись&nbsp;↗</a></p></details>
+<details class="group"><summary>Аха · доля одного отскока</summary><p>Условная проверка по кадру на 8,2 с. Из 3 268 290 вычитаем 867 750 по второй цели. Если все пять отскоков пришлись на первую с теми же множителями, доля одного равна 12%. Часть цифр перекрыта. Здесь проверяем только пропорцию.</p><dl><div><dt>По доле в сумме</dt><dd>Ориентир <b>288 064</b></dd><dd>Расчёт <b>288 064,8</b></dd><dd>Допуск 1</dd></div></dl><p class="evidence"><a href="https://www.taptap.cn/moment/869484520607321167?group_id=311675" target="_blank" rel="noreferrer">Источник&nbsp;↗</a><a href="https://img2-tc.tapimg.com/moment/etag/lkQST_e1tBV43N6V3WXkQmdSpKT7_20261111073639.gif/_tap_ugc.gif" target="_blank" rel="noreferrer">Запись&nbsp;↗</a></p></details>
+<details class="group"><summary>Гиацина E1S1 · лечение союзника</summary><p>Число сообщил автор статьи. В бою около 7 313 HP, 219 скорости и 73,5% исходящего лечения. Результат совпадает при уже действующем усилении. В первом применении движок даёт около 1 199, порядок первого лечения по статье определить нельзя.</p><dl><div><dt>Лечение</dt><dd>Ориентир <b>1 616</b></dd><dd>Расчёт <b>1 615,781904</b></dd><dd>Допуск 0,5</dd></div></dl><p class="evidence"><a href="https://news.17173.com/content/06112025/090005862.shtml" target="_blank" rel="noreferrer">Источник&nbsp;↗</a></p></details>
+<details class="group"><summary>Цзин Юань · доли попаданий навыка · 4.7</summary><p>На 0,5 и 1,6 с видны четыре цели и три крита по каждой. Масштаб взят из общего итога 387 937. Проверяем распределение 40%, 30%, 30% и округление отдельных цифр вниз. У автора особый эйдолон. По записи нельзя восстановить экипировку или подтвердить итоговый урон.</p><dl><div><dt>На одной цели</dt><dd>Ориентир <b>38 793 → 29 095 → 29 095</b></dd><dd>Расчёт <b>38 793 → 29 095 → 29 095</b></dd><dd>Допуск 0</dd></div><div><dt>После первой части</dt><dd>Ориентир <b>155 175</b></dd><dd>Расчёт <b>155 174,8</b></dd><dd>Допуск 1</dd></div></dl><p class="evidence"><a href="https://www.taptap.cn/moment/869478575001045370?group_id=311675" target="_blank" rel="noreferrer">Источник&nbsp;↗</a><a href="https://img2-tc.tapimg.com/moment/etag/lr-hbY2k4VUf2RRPDAuzSrY7vg6j_20261111071456.gif/_tap_ugc.gif" target="_blank" rel="noreferrer">Запись&nbsp;↗</a></p></details>
+<details class="group"><summary>Светлячок · таймер Полного сгорания · 4.2</summary><p>Четыре прогноза одного усиленного навыка при выборе цели. Слева направо от нуля до трёх пробитий. Позиция таймера на шкале показана с округлением вверх. Цифра 158 различима хуже остальных.</p><dl><div><dt>До конца, AV</dt><dd>Ориентир <b>143 → 158 → 172 → 186</b></dd><dd>Расчёт <b>143 → 158 → 172 → 186</b></dd><dd>Допуск 0</dd></div></dl><p class="evidence"><a href="https://www.taptap.cn/moment/796626358242379974" target="_blank" rel="noreferrer">Источник&nbsp;↗</a><a href="https://img2-tc.tapimg.com/moment/etag/19e6cbacc3ed8d335a375f8e38b93563.gif/_tap_ugc.gif" target="_blank" rel="noreferrer">Запись&nbsp;↗</a></p></details>
+<details class="group"><summary>Время хода врагов · 12.2.1 · 4.7</summary><p>На шкале слева видны две пары таймеров врагов. В обоих боях разница составляет 6 AV. При скоростях 174,24 и 158,4 Авангард идёт первым. На экране значения округлены до целых, поэтому разность может отличаться менее чем на 1 AV.</p><dl><div><dt>Разница, AV</dt><dd>Ориентир <b>6</b></dd><dd>Расчёт <b>5,7392103</b></dd><dd>Допуск 1</dd></div></dl><p class="evidence"><a href="https://i.ytimg.com/vi/7Bz-7iPO20Y/maxres1.jpg" target="_blank" rel="noreferrer">Кадр · 16 и 22&nbsp;↗</a></p></details>
+<details class="group"><summary>Потеря HP за атаку после разрушения брони · 12.2.2 · 4.7</summary><p>Виден отдельный показатель 155 026. Это согласуется с расходом 1% от 15 502 607 HP босса за следующую атаку по открытой цели. Само разрушение седьмого слоя в модели стоит 10% HP (1 550 260,7). Этот момент и общий урон игрока по кадру не проверяем.</p><dl><div><dt>Потеря HP</dt><dd>Ориентир <b>155 026</b></dd><dd>Расчёт <b>155 026,07</b></dd><dd>Допуск 1</dd></div></dl><p class="evidence"><a href="https://www.youtube.com/watch?v=Pj-qQj8woVw&amp;t=660s" target="_blank" rel="noreferrer">Запись боя · 11:00&nbsp;↗</a></p></details>
+<details class="group"><summary>Взрыв жаложука · 12.1.2 · 4.7</summary><p>На записи MMOJACKX57 видны итог, число над боссом и два одинаковых попадания по жукам. Левое число различимо хуже. Принимаем 15% от HP погибшего жука, множитель защиты 0,5 и сопротивление ветру 20% у жуков. Для совпадения нужен множитель 1,16 на боссе и двух жуках. Он выведен из чисел на кадре. На 16:30 показан конус «Как этот миг вечна любовь». На S1 с обоими статусами он даёт 16%, но должен влиять на всех. При таком усилении на четырёх целях вышло бы 513 305. Источник разницы не установлен. Дополнительное снижение на 10% за стойкость в этом примере не применяется.</p><dl><div><dt>Босс</dt><dd>Ориентир <b>150 972</b></dd><dd>Расчёт <b>150 972,318</b></dd><dd>Допуск 1</dd></div><div><dt>Два жука</dt><dd>Ориентир <b>120 777 → 120 777</b></dd><dd>Расчёт <b>120 777,8544 → 120 777,8544</b></dd><dd>Допуск 1</dd></div><div><dt>Сумма четырёх попаданий</dt><dd>Ориентир <b>496 646</b></dd><dd>Расчёт <b>496 646,8668</b></dd><dd>Допуск 1</dd></div></dl><p class="evidence"><a href="https://www.youtube.com/watch?v=seEiMyfS7TI&amp;t=210s" target="_blank" rel="noreferrer">Запись боя · 3:30&nbsp;↗</a></p></details></div></section>
+<section id="formula"><h2>Проверки по формулам и таблицам</h2><p>Ещё 26 примеров сопоставлены с формулами, числами из руководств и результатами сообщества. Вместе с 20 показателями на кадрах выше они составляют 46 контрольных расчётов. Четыре расхождения показаны отдельно.</p>
+<div class="table"><details class="sample ">
+    <summary><span class="label">Тинъюнь · сфера на Тинъюнь</span>
+    <span class="numbers"><span><em>Ориентир</em>102</span>
+    <span><em>Railcraft</em>102,00384</span>
+    <span class="delta"><em>Допуск</em>±1</span></span></summary>
+    <div class="context"><p>Уровень 50, противник ур. 36. По порядку указаны базовые удары Байлу и Тинъюнь (две части), затем усиленная атака Байлу и два добавочных попадания от Благословения. Уровни двух базовых атак и навыка Тинъюнь восстановлены по контрольной строке без сферы. При переносе сферы электрического урона +11,9% меняется только её владелец. По сравнению с контрольными ударами 73 и 102 прибавки нет.</p>
+
+    <p>Отдельные числа на экране — 120, 48, 113, 141, 73, 102. Расчёт по попаданиям — 120, 48,5, 113,17, 141,67, 73,67, 102.</p>
+    <p class="evidence"><a href="https://docs.google.com/spreadsheets/d/18swR7bqRVjG6RI0FHuKryU5OZ9Cs9q5OwP3PG1Gtc3s/edit#gid=0" target="_blank" rel="noreferrer">KQM · DaitoByte&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Тинъюнь · сфера на Байлу</span>
+    <span class="numbers"><span><em>Ориентир</em>114</span>
+    <span><em>Railcraft</em>114,142297</span>
+    <span class="delta"><em>Допуск</em>±1</span></span></summary>
+    <div class="context"><p>Уровень 50, противник ур. 36. По порядку указаны базовые удары Байлу и Тинъюнь (две части), затем усиленная атака Байлу и два добавочных попадания от Благословения. Уровни двух базовых атак и навыка Тинъюнь восстановлены по контрольной строке без сферы. При переносе сферы электрического урона +11,9% меняется только её владелец. Теперь усиливаются оба добавочных удара. В таблице отдельно сравнивается урон от таланта.</p>
+
+    <p>Отдельные числа на экране — 134, 43, 101, 158, 82, 114. Расчёт по попаданиям — 134,28, 43,34, 101,14, 158,53, 82,44, 114,14.</p>
+    <p class="evidence"><a href="https://docs.google.com/spreadsheets/d/18swR7bqRVjG6RI0FHuKryU5OZ9Cs9q5OwP3PG1Gtc3s/edit#gid=0" target="_blank" rel="noreferrer">KQM · DaitoByte&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Огонь · стойкость 120</span>
+    <span class="numbers"><span><em>Ориентир</em>35 603</span>
+    <span><em>Railcraft</em>35 603,378685</span>
+    <span class="delta"><em>Допуск</em>±0,5</span></span></summary>
+    <div class="context"><p>Уровни 80, эффект пробития 200%, сопротивление 0%. Для суперпробития множитель 100%.</p>
+
+
+    <p class="evidence"><a href="https://www.hsrzone.com/guides/hsr-break-effect-super-break-guide/" target="_blank" rel="noreferrer">HSR Zone&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Суперпробитие · 30 ед.</span>
+    <span class="numbers"><span><em>Ориентир</em>16 954</span>
+    <span><em>Railcraft</em>16 953,98985</span>
+    <span class="delta"><em>Допуск</em>±0,5</span></span></summary>
+    <div class="context"><p>Уровни 80, эффект пробития 200%, сопротивление 0%. Для суперпробития множитель 100%.</p>
+
+
+    <p class="evidence"><a href="https://www.hsrzone.com/guides/hsr-break-effect-super-break-guide/" target="_blank" rel="noreferrer">HSR Zone&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Суперпробитие · 45 ед.</span>
+    <span class="numbers"><span><em>Ориентир</em>25 431</span>
+    <span><em>Railcraft</em>25 430,984775</span>
+    <span class="delta"><em>Допуск</em>±0,5</span></span></summary>
+    <div class="context"><p>Уровни 80, эффект пробития 200%, сопротивление 0%. Для суперпробития множитель 100%.</p>
+
+
+    <p class="evidence"><a href="https://www.hsrzone.com/guides/hsr-break-effect-super-break-guide/" target="_blank" rel="noreferrer">HSR Zone&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Ходы · 133 скорости, 150 AV</span>
+    <span class="numbers"><span><em>Ориентир</em>1</span>
+    <span><em>Railcraft</em>1</span>
+    <span class="delta"><em>Допуск</em>±0</span></span></summary>
+    <div class="context"><p>Одиночный бой Наташи. Только базовые атаки, без продвижения. Ориентир по формуле скорости.</p>
+
+
+    <p class="evidence"><a href="https://hsr.keqingmains.com/misc/speed-guide/" target="_blank" rel="noreferrer">KQM&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Ходы · 134 скорости, 150 AV</span>
+    <span class="numbers"><span><em>Ориентир</em>2</span>
+    <span><em>Railcraft</em>2</span>
+    <span class="delta"><em>Допуск</em>±0</span></span></summary>
+    <div class="context"><p>Одиночный бой Наташи. Только базовые атаки, без продвижения. Ориентир по формуле скорости.</p>
+
+
+    <p class="evidence"><a href="https://hsr.keqingmains.com/misc/speed-guide/" target="_blank" rel="noreferrer">KQM&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Ходы · 161 скорости, 250 AV</span>
+    <span class="numbers"><span><em>Ориентир</em>4</span>
+    <span><em>Railcraft</em>4</span>
+    <span class="delta"><em>Допуск</em>±0</span></span></summary>
+    <div class="context"><p>Одиночный бой Наташи. Только базовые атаки, без продвижения. Ориентир по формуле скорости.</p>
+
+
+    <p class="evidence"><a href="https://hsr.keqingmains.com/misc/speed-guide/" target="_blank" rel="noreferrer">KQM&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Моцзэ E1 · энергия</span>
+    <span class="numbers"><span><em>Ориентир</em>120</span>
+    <span><em>Railcraft</em>120</span>
+    <span class="delta"><em>Допуск</em>±0</span></span></summary>
+    <div class="context"><p>Старт с 50% энергии, без техник. Зарянка → Моцзэ → Авантюрин → Фэйсяо. После навыка и первой бонус-атаки сверхспособность готова.</p>
+
+
+    <p class="evidence"><a href="https://hsr.keqingmains.com/q/moze-quickguide/" target="_blank" rel="noreferrer">KQM&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Фэйсяо · сверхспособность</span>
+    <span class="numbers"><span><em>Ориентир</em>10 656,198756</span>
+    <span><em>Railcraft</em>10 656,198756</span>
+    <span class="delta"><em>Допуск</em>±0,000001</span></span></summary>
+    <div class="context"><p>Сразу после сверхспособности Моцзэ из предыдущего примера. Расчёт по коэффициентам без крита, все на уровне 80. (1000 + 0,48 × 601,524) × (6 × 0,9 + 1,6) × (1 + 0,5 + 0,6) × 1,25 × 0,5 × 0,9.</p>
+
+
+    <p class="evidence"><a href="https://hsr.keqingmains.com/q/feixiao-quickguide/" target="_blank" rel="noreferrer">KQM&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Мемо · заряд от действий Кирены</span>
+    <span class="numbers"><span><em>Ориентир</em>15</span>
+    <span><em>Railcraft</em>15</span>
+    <span class="delta"><em>Допуск</em>±0</span></span></summary>
+    <div class="context"><p>Первопроходец Памяти E4, Кастория и Гиацина. Две сверхспособности Кирены, две оды и Менуэт дают 5 × 3%. Ещё 7% за энергию Гиацины считаются отдельно.</p>
+
+
+    <p class="evidence"><a href="https://www.hoyolab.com/article/42157120" target="_blank" rel="noreferrer">HoYoLAB&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Авантюрин «Прибой» · скорость</span>
+    <span class="numbers"><span><em>Ориентир</em>141,68</span>
+    <span><em>Railcraft</em>141,68</span>
+    <span class="delta"><em>Допуск</em>±0,000001</span></span></summary>
+    <div class="context"><p>Уровень 80, без реликвий, со своим конусом S1. Скорость на старте 107 + 9 = 116. После первого навыка Радости 107 × 1,24 + 9.</p>
+
+
+    <p class="evidence"><a href="https://www.prydwen.gg/star-rail/characters/aventurine-waveflair/" target="_blank" rel="noreferrer">Prydwen&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Коколия · скорость</span>
+    <span class="numbers"><span><em>Ориентир</em>158,4</span>
+    <span><em>Railcraft</em>158,4</span>
+    <span class="delta"><em>Допуск</em>±0</span></span></summary>
+    <div class="context"><p>Строка уровня 95 в таблице обычного противника, без модификаторов этапа.</p>
+
+
+    <p class="evidence"><a href="https://honkai-star-rail.fandom.com/wiki/Cocolia%2C_Mother_of_Deception" target="_blank" rel="noreferrer">HSR Wiki&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Сварог · сопротивление эффектам, %</span>
+    <span class="numbers"><span><em>Ориентир</em>40</span>
+    <span><em>Railcraft</em>40</span>
+    <span class="delta"><em>Допуск</em>±0</span></span></summary>
+    <div class="context"><p>Строка уровня 95 в таблице обычного противника, без модификаторов этапа.</p>
+
+
+    <p class="evidence"><a href="https://honkai-star-rail.fandom.com/wiki/Svarog_%28Boss%29" target="_blank" rel="noreferrer">HSR Wiki&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Кафка · HP</span>
+    <span class="numbers"><span><em>Ориентир</em>383 337</span>
+    <span><em>Railcraft</em>383 337</span>
+    <span class="delta"><em>Допуск</em>±0</span></span></summary>
+    <div class="context"><p>Строка уровня 95 в таблице обычного противника, без модификаторов этапа.</p>
+
+
+    <p class="evidence"><a href="https://honkai-star-rail.fandom.com/wiki/Stellaron_Hunter%3A_Kafka" target="_blank" rel="noreferrer">HSR Wiki&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Великая Герта · пять целей</span>
+    <span class="numbers"><span><em>Ориентир</em>2 835</span>
+    <span><em>Railcraft</em>2 835</span>
+    <span class="delta"><em>Допуск</em>±0,000001</span></span></summary>
+    <div class="context"><p>Навык ур. 10 по центру, без крита и пробития. Три волны задевают 1, 3 и 5 врагов. На уровне 80 с нулевым сопротивлением получаем 1000 × 0,7 × (1 + 3 + 5) × 0,5 × 0,9.</p>
+
+
+    <p class="evidence"><a href="https://hsr.keqingmains.com/the-herta/" target="_blank" rel="noreferrer">KQM&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Гармония · три пробития</span>
+    <span class="numbers"><span><em>Ориентир</em>30</span>
+    <span><em>Railcraft</em>30</span>
+    <span class="delta"><em>Допуск</em>±0,000001</span></span></summary>
+    <div class="context"><p>Великая Герта пробивает три ледяные уязвимости со стойкостью 5. Талант Первопроходца Гармонии ур. 10 возвращает по 10 энергии за каждую цель.</p>
+
+
+    <p class="evidence"><a href="https://www.prydwen.gg/star-rail/characters/trailblazer-harmony/" target="_blank" rel="noreferrer">Prydwen&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Герта · цепочка вращений</span>
+    <span class="numbers"><span><em>Ориентир</em>1 620</span>
+    <span><em>Railcraft</em>1 620</span>
+    <span class="delta"><em>Допуск</em>±0,000001</span></span></summary>
+    <div class="context"><p>Три мишени по 300 HP. Наташа атакует одну, первое вращение Герты наносит по 180 и доводит до порога ещё две. Сумма без крита на уровне 80 равна 1000 × 0,4 × 0,5 × 0,9 × 3 × 3.</p>
+
+
+    <p class="evidence"><a href="https://www.prydwen.gg/star-rail/characters/herta/" target="_blank" rel="noreferrer">Prydwen&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Сюэи · суперпробитие</span>
+    <span class="numbers"><span><em>Ориентир</em>70 641,6244</span>
+    <span><em>Railcraft</em>70 641,624375</span>
+    <span class="delta"><em>Допуск</em>±0,00005</span></span></summary>
+    <div class="context"><p>Сюэи ур. 80 в четырёх частях «Гения бриллиантовых звёзд» против пробитой цели ур. 95 с квантовой уязвимостью. Навык и сверхспособность Жуань Мэй, затем сверхспособности Первопроходца Гармонии и Сюэи. В бою эффект пробития 200%, снижение стойкости 60, игнор защиты 20%, пробивание сопротивления 25%. Здесь учтено только суперпробитие.</p>
+
+
+    <p class="evidence"><a href="https://www.reddit.com/r/HonkaiStarRail/comments/1co5sqr/calculating_understanding_super_break/" target="_blank" rel="noreferrer">Guoba&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Лоча · суперпробитие</span>
+    <span class="numbers"><span><em>Ориентир</em>2 546</span>
+    <span><em>Railcraft</em>2 545,5952111</span>
+    <span class="delta"><em>Допуск</em>±0,5</span></span></summary>
+    <div class="context"><p>Игрок привёл замер 4 января 2025 года. Лоча ур. 70 под «Подтанцовкой». Эффект пробития в бою 99,4%. У пяти противников 70-го уровня нет мнимой уязвимости, принято 20% сопротивления. Сравниваем только суперпробитие базовой атаки по пробитой цели при снижении стойкости на 10 и множителе 120%.</p>
+
+
+    <p class="evidence"><a href="https://wikiwiki.jp/star-rail/コメント/ダメージ計算式" target="_blank" rel="noreferrer">WIKIWIKI&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Первопроходец Гармонии · суперпробитие</span>
+    <span class="numbers"><span><em>Ориентир</em>7 123</span>
+    <span><em>Railcraft</em>7 123,2931951</span>
+    <span class="delta"><em>Допуск</em>±0,5</span></span></summary>
+    <div class="context"><p>Игрок привёл замер 4 января 2025 года. Первопроходец Гармонии ур. 80 под «Подтанцовкой». Эффект пробития в бою 274,2%. У пяти противников 70-го уровня нет мнимой уязвимости, принято 20% сопротивления. Сравниваем только суперпробитие базовой атаки по пробитой цели при снижении стойкости на 10 и множителе 120%.</p>
+
+
+    <p class="evidence"><a href="https://wikiwiki.jp/star-rail/コメント/ダメージ計算式" target="_blank" rel="noreferrer">WIKIWIKI&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Эванесса · сверхспособность</span>
+    <span class="numbers"><span><em>Ориентир</em>46 133,945874</span>
+    <span><em>Railcraft</em>46 133,945874</span>
+    <span class="delta"><em>Допуск</em>±0,000001</span></span></summary>
+    <div class="context"><p>Одна цель ур. 80. После базовой атаки действует Настоящий хит, для сверхспособности взято не менее 480 зарядов. С учётом следа срабатывает девять отскоков. При 1000 атаки, нулевой Радости и без критов получаем 450 × (1,6 + 9 × 1,2) + 7535,107 × 0,45 × (1 + 5 × 480 / 720) × (0,24 + 9 × 0,28).</p>
+
+
+    <p class="evidence"><a href="https://www.prydwen.gg/star-rail/characters/evanescia/" target="_blank" rel="noreferrer">Prydwen&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Волк 999 · Радость</span>
+    <span class="numbers"><span><em>Ориентир</em>33 426,4881627</span>
+    <span><em>Railcraft</em>33 426,4881627</span>
+    <span class="delta"><em>Допуск</em>±0,000001</span></span></summary>
+    <div class="context"><p>Считаем только урон Радости первой усиленной базовой атаки. При 80 очках рейтинга множитель ста отскоков, трёх ящиков и финала равен 701,5%. Талант добавляет по 40% на три цели. При 10 зарядах Настоящего хита и нулевой Радости получается 7535,107 × 0,45 × (1 + 5 × 10 / 250) × (7,015 + 3 × 0,4). Истинный урон меча указан отдельно.</p>
+
+
+    <p class="evidence"><a href="https://wikiwiki.jp/star-rail/銀狼LV.999" target="_blank" rel="noreferrer">WIKIWIKI · расчёт&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Тинъюнь · удар Яньцина</span>
+    <span class="numbers"><span><em>Ориентир</em>2 396</span>
+    <span><em>Railcraft</em>2 395,9375</span>
+    <span class="delta"><em>Допуск</em>±1</span></span></summary>
+    <div class="context"><p>Пример из расчёта сообщества. Яньцин ур. 90 наносит 625% от 697 силы атаки. У Тинъюнь 900 защиты. Матрица и щиты выключены.</p>
+
+
+    <p class="evidence"><a href="https://www.reddit.com/r/FuXuan_Mains/comments/16l3d6d/" target="_blank" rel="noreferrer">FuXuan Mains · расчёт&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Фу Сюань · перенос до защиты</span>
+    <span class="numbers"><span><em>Ориентир</em>12 850</span>
+    <span><em>Railcraft</em>12 850,9375</span>
+    <span class="delta"><em>Допуск</em>±1</span></span></summary>
+    <div class="context"><p>Тот же удар по четырём героям. Фу Сюань получает свой удар и по 65% от каждого союзника до применения защиты. В источнике есть опечатка в основании. Используем приведённые там 697 × 625%.</p>
+
+
+    <p class="evidence"><a href="https://www.reddit.com/r/FuXuan_Mains/comments/16l3d6d/" target="_blank" rel="noreferrer">FuXuan Mains · расчёт&nbsp;↗</a></p></div></details>
+<details class="sample ">
+    <summary><span class="label">Фу Сюань · два снижения урона</span>
+    <span class="numbers"><span><em>Ориентир</em>9 695</span>
+    <span><em>Railcraft</em>9 694,74725</span>
+    <span class="delta"><em>Допуск</em>±1</span></span></summary>
+    <div class="context"><p>Расчётное промежуточное значение. После переноса действуют 18% от таланта и 8% от двух предметов «Стража снежной метели». Здесь исключаем множитель защиты. После защиты 1135 Фу Сюань теряет около 4771 HP.</p>
+
+
+    <p class="evidence"><a href="https://www.reddit.com/r/FuXuan_Mains/comments/16l3d6d/" target="_blank" rel="noreferrer">FuXuan Mains · расчёт&nbsp;↗</a></p></div></details></div>
+<p class="note">Дополнительно проверены пороги HP Фу Сюань для шести значений защиты и трёх вариантов экипировки. С <a href="https://www.reddit.com/r/FuXuan_Mains/comments/16l3d6d/" target="_blank" rel="noreferrer">таблицей сообщества&nbsp;↗</a> точно совпали 4 из 18 порогов. Остальные отличаются на 1–3 HP. Это теоретические значения при ударе Яньцина по четырём героям.</p></section>
+<section><h2>Шесть ротаций</h2><p>Для каждой ротации сверяется порядок действий. Если он совпал, сравниваются отдельные значения и суммы. Условия таблиц могут отличаться от полноценного боя.</p>
+<div class="table"><details class="group"><summary>Анакса · пять атак подряд</summary><p>Анакса E6S5. Первые E и E+ готовят заряды и энергию. Дальше Q, два платных навыка и два бесплатных. Первый E после Q получает бонус Учёного. Базовая атака проверяется отдельно. Усиления Воскресенья, Зарянки и Хохо зафиксированы в характеристиках. Их собственные ходы в этот расчёт не входят.</p><dl><div><dt>Базовая атака</dt><dd>Ориентир <b>352 794,5246537</b></dd><dd>Расчёт <b>352 794,5351633</b></dd><dd>Допуск 0,05</dd></div><div><dt>Первый E после Q</dt><dd>Ориентир <b>1 359 471,2947962</b></dd><dd>Расчёт <b>1 359 471,3353349</b></dd><dd>Допуск 0,05</dd></div><div><dt>Первая Q</dt><dd>Ориентир <b>564 471,2394459</b></dd><dd>Расчёт <b>564 471,2562613</b></dd><dd>Допуск 0,05</dd></div><div><dt>Q → E → E+ → E → E+</dt><dd>Ориентир <b>5 858 482,8126597</b></dd><dd>Расчёт <b>5 858 482,9872971</b></dd><dd>Допуск 0,2</dd></div></dl><p class="evidence"><a href="https://github.com/fribbels/hsr-optimizer/blob/a148c3dea5fe535d5e8432861ad4192c326804cd/src/lib/simulations/tests/statSim/statSim.test.ts#L35-L87" target="_blank" rel="noreferrer">Fribbels · Анакса&nbsp;↗</a></p></details>
+<details class="group"><summary>Ахерон · три атаки и формула</summary><p>Ахерон E6S5. Берём последние E, Q и A при полных зарядах Громового ядра. Цзяоцю активирует бонус Небытия, его скорость для проверки снижена до 20. Усиления команды зафиксированы. Последняя строка трижды учитывает одну Q по формуле источника. За это время в журнале сыграна одна такая Q.</p><dl><div><dt>Базовая атака</dt><dd>Ориентир <b>458 704,4993477</b></dd><dd>Расчёт <b>458 704,4971102</b></dd><dd>Допуск 0,05</dd></div><div><dt>Последний E</dt><dd>Ориентир <b>733 927,1989564</b></dd><dd>Расчёт <b>733 927,1953764</b></dd><dd>Допуск 0,05</dd></div><div><dt>Вторая Q</dt><dd>Ориентир <b>2 623 275,5197605</b></dd><dd>Расчёт <b>2 623 275,5069642</b></dd><dd>Допуск 0,05</dd></div><div><dt>Формула 3 × Q + E</dt><dd>Ориентир <b>8 603 753,7582378</b></dd><dd>Расчёт <b>8 603 753,716269</b></dd><dd>Допуск 0,05</dd></div></dl><p class="evidence"><a href="https://github.com/fribbels/hsr-optimizer/blob/a148c3dea5fe535d5e8432861ad4192c326804cd/src/lib/simulations/tests/statSim/statSim.test.ts#L89-L141" target="_blank" rel="noreferrer">Fribbels · Ахерон&nbsp;↗</a></p></details>
+<details class="group"><summary>Гуйнайфэнь · энергия после Горения</summary><p>Гуйнайфэнь E4. Первым E накладываем Горение. После Q восстанавливается 5 энергии и ещё 2 за Горение. Далее учитываем тики после каждого хода и 19,4394% восстановления энергии. Расчётная сумма таблицы в последней строке 137,35531. В игре запас ограничен 120, затем снова срабатывает Q.</p><dl><div><dt>После Q</dt><dd>Ориентир <b>8,360758</b></dd><dd>Расчёт <b>8,4</b></dd><dd>Допуск 0,05</dd></div><div><dt>E · 200 AV</dt><dd>Ориентир <b>46,581366</b></dd><dd>Расчёт <b>46,6</b></dd><dd>Допуск 0,05</dd></div><div><dt>A · 300 AV</dt><dd>Ориентир <b>72,858034</b></dd><dd>Расчёт <b>72,9</b></dd><dd>Допуск 0,05</dd></div><div><dt>E · 400 AV</dt><dd>Ориентир <b>111,078642</b></dd><dd>Расчёт <b>111,1</b></dd><dd>Допуск 0,05</dd></div><div><dt>A · предел</dt><dd>Ориентир <b>120</b></dd><dd>Расчёт <b>120</b></dd><dd>Допуск 0,05</dd></div></dl><p class="evidence"><a href="https://docs.google.com/spreadsheets/d/1vNcqhCyrHkFH7_evql0eb0tIDAtmGucFd5VMd-bYECQ/edit?gid=651177352" target="_blank" rel="noreferrer">Camaraderia · AG12–AG16&nbsp;↗</a></p></details>
+<details class="group"><summary>Аста · заряд за два хода</summary><p>Аста E0 с «Воспоминаниями о прошлом» S5. Сверхспособность возвращает 5 энергии. Навык и базовая атака дают 30 и 20, конус добавляет по 8 за каждую. Лист Support Energy Sheet использует 24,4% восстановления. В журнале результат округлён до десятых.</p><dl><div><dt>Q → E → A</dt><dd>Ориентир <b>88,324</b></dd><dd>Расчёт <b>88,3</b></dd><dd>Допуск 0,05</dd></div></dl><p class="evidence"><a href="https://github.com/JAMayo13240/hsr-spreadsheet/blob/b5093084244742837e3582dab871b70f05cc3eff/Honkai%20Star%20Rail%20Energy%20Calculator.xlsx" target="_blank" rel="noreferrer">JAMayo13240 · F144&nbsp;↗</a></p></details>
+<details class="group"><summary>Зеле · сверхспособность под усилением Брони</summary><p>Расчёт по правилам для четырёх героев E0. Пела снижает защиту на 40%, Хохо и Броня прибавляют к атаке 95% от базы. На 60,24 AV Зеле набирает энергию навыком и ставит сверхспособность в очередь. На оба удара действуют +66% урона от навыка Брони и +30% от её конуса S1. Переключите Зеле на «После своего хода», чтобы увидеть разницу.</p><dl><div><dt>Навык</dt><dd>Ориентир <b>60 413,0976729</b></dd><dd>Расчёт <b>60 413,0976729</b></dd><dd>Допуск 0,05</dd></div><div><dt>Сверхспособность</dt><dd>Ориентир <b>212 015,045057</b></dd><dd>Расчёт <b>212 015,045057</b></dd><dd>Допуск 0,05</dd></div></dl><p class="evidence"><a href="https://wikiwiki.jp/star-rail/速度/行動値" target="_blank" rel="noreferrer">Ручной расчёт · порядок действий&nbsp;↗</a></p></details>
+<details class="group"><summary>Светлячок · порог 300% эффекта пробития</summary><p>У Светлячка на панели 177%. Атака 2 400 даёт ещё 48 п. п., Фуга даёт 30, Жуань Мэй даёт 20, Полное сгорание даёт 25. Цель уже пробита. Снизьте эффект пробития на панели до 176,9% и сравните первое суперпробитие усиленным навыком. Ориентир снизится со 191 965 до 153 534. При исходных 177% и Фуге E1 он вырастет до 239 956.</p><dl><div><dt>E · прямой</dt><dd>Ориентир <b>6 121,6675245</b></dd><dd>Расчёт <b>6 121,6675244</b></dd><dd>Допуск 0,05</dd></div><div><dt>E · суперпробитие</dt><dd>Ориентир <b>30 539,8684895</b></dd><dd>Расчёт <b>30 539,8684894</b></dd><dd>Допуск 0,05</dd></div><div><dt>E+ · прямой</dt><dd>Ориентир <b>7 958,1677818</b></dd><dd>Расчёт <b>7 958,1677818</b></dd><dd>Допуск 0,05</dd></div><div><dt>E+ · суперпробитие</dt><dd>Ориентир <b>191 964,887648</b></dd><dd>Расчёт <b>191 964,887648</b></dd><dd>Допуск 0,05</dd></div></dl><p class="evidence"><a href="https://www.prydwen.gg/star-rail/characters/firefly/" target="_blank" rel="noreferrer">Ручной расчёт · Prydwen&nbsp;↗</a></p></details></div></section>
+<section class="chart"><h2>Как повторить сверку</h2>
+<p>В каталоге проекта после установки зависимостей выполните <code>npm run verify:references</code>. Для собственного примера в приложении откройте «Хронология» → «Сверить с игрой». Сопоставьте уровни, число целей, остаток стойкости, эффекты и критический удар в момент события.</p>
+<p class="helper">Все числа доступны без сети. Для перехода к публикациям, видео и кадрам понадобится интернет.</p></section>
+<footer><a href="#top">К сводке ↑</a><span>Неофициальный расчёт · Railcraft</span></footer>
+</main></body></html>

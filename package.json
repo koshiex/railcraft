@@ -1,0 +1,60 @@
+{
+  "name": "railcraft-hsr",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test",
+    "start": "node server/index.js",
+    "sim": "node server/cli.js",
+    "lint": "eslint server shared web test test-support e2e tools vendor/engine2 *.ts *.js",
+    "format:check": "prettier --check server shared web test test-support e2e tools vendor/engine2 *.ts *.js index.html package.json tsconfig.json",
+    "dev": "node server/index.js --dev",
+    "verify:data": "node tools/verify-data.mjs",
+    "verify:farming": "node tools/verify-farming.mjs",
+    "verify:attacks": "node tools/verify-attacks.mjs",
+    "verify:moc": "node tools/verify-moc.mjs",
+    "verify:levels": "node tools/verify-levels.mjs",
+    "verify:hoyolab": "node tools/verify-hoyolab.mjs",
+    "verify:fribbels": "node tools/verify-fribbels.mjs",
+    "verify:effects": "node tools/verify-dot-effects.mjs",
+    "verify:skills": "node tools/verify-skills.mjs",
+    "verify:launch": "node tools/verify-launch.mjs",
+    "verify:references": "node tools/verify-references.mjs",
+    "verify:openings": "node tools/verify-openings.mjs",
+    "verify:cones": "node tools/verify-cones.mjs",
+    "verify:relics": "node tools/verify-relics.mjs",
+    "verify:trials": "node tools/verify-trials.mjs",
+    "verify:opponents": "node tools/verify-opponents.mjs",
+    "verify:floor": "node tools/verify-floor.mjs",
+    "verify:roster": "node tools/verify-roster.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "fflate": "0.8.4",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^7.3.8"
+  }
+}

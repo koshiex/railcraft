@@ -1,0 +1,15 @@
+name: railcraft
+services:
+  railcraft:
+    build: .
+    init: true
+    read_only: true
+    environment:
+      RAILCRAFT_OFFLINE: "${RAILCRAFT_OFFLINE:-0}"
+    ports:
+      - "127.0.0.1:${RAILCRAFT_PORT:-4317}:4317"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g

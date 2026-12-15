@@ -1,0 +1,13 @@
+.git
+.DS_Store
+node_modules
+dist
+test-results
+playwright-report
+coverage
+*.log
+.env*
+profile.json
+railcraft*.json
+reports
+examples

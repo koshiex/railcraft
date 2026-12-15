@@ -1,0 +1,12 @@
+server/names.json
+server/moc.json
+shared/enemy-skills.json
+server/skills.json
+vendor/engine2/data.gen.js
+vendor/engine2/overrides/novaflare.json
+vendor/starrailres
+package-lock.json
+public
+dist
+test-results
+playwright-report

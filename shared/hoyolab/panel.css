@@ -1,0 +1,151 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --bg: #10161f;
+  --text: #eff4fa;
+  --soft: #aabbd0;
+  --accent: #76e9ce;
+  --line: #334454;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.48 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+main {
+  margin: 0 auto;
+  max-width: 620px;
+  padding: clamp(14px, 5vw, 32px);
+}
+header,
+dl,
+#local,
+.target {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+header strong {
+  font-size: 19px;
+  letter-spacing: -0.6px;
+  color: var(--accent);
+}
+header span,
+dt {
+  color: var(--soft);
+  font-size: 12px;
+}
+h1,
+h2 {
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.45px;
+  margin: 0;
+}
+h2 {
+  font-size: 17px;
+}
+p,
+footer {
+  color: var(--soft);
+  margin: 10px 0 14px;
+}
+p:empty {
+  margin: 0;
+}
+section {
+  margin: 22px 0;
+}
+button {
+  cursor: pointer;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 650;
+  color: #081e21;
+  background: var(--accent);
+  min-height: 38px;
+  border-radius: 9px;
+  padding: 7px 14px;
+}
+button.quiet {
+  border-color: var(--line);
+  background: #1d2b3a;
+  color: var(--text);
+}
+button:not(:disabled):hover {
+  filter: brightness(115%);
+}
+button:focus-visible {
+  outline: 2px solid #ffcf9f;
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+dl,
+.target {
+  background: #172330;
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(70px, 100%), 1fr));
+}
+dd {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 2px 0 0;
+}
+.target b {
+  color: var(--accent);
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+.target small {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+}
+#status,
+#detail {
+  font-size: 13px;
+  margin-bottom: 0;
+}
+#status {
+  color: var(--accent);
+}
+#status.bad {
+  color: #ffbf96;
+}
+#read,
+#stop {
+  width: 100%;
+}
+#local button:first-child {
+  flex: 1;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-size: 12px;
+}

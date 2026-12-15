@@ -1,0 +1,2606 @@
+{
+  "source": "Railcraft-HoYoLAB",
+  "version": 1,
+  "avatar_list": [
+    {
+      "id": 1102,
+      "level": 80,
+      "rank": 0,
+      "equip": {
+        "id": 23001,
+        "level": 80,
+        "rank": 1
+      },
+      "skills": [
+        {
+          "point_id": 1102210,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102209,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102208,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102207,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102206,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102205,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102204,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102203,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102202,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102201,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102103,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102102,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102101,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102007,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102004,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102003,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102002,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1102001,
+          "level": 6,
+          "is_activated": true,
+          "is_rank_work": false
+        }
+      ],
+      "servant_detail": {
+        "servant_skills": []
+      },
+      "relics": [
+        {
+          "id": 61081,
+          "pos": 1,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 27,
+            "value": "705",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 52,
+              "value": "8.7%",
+              "times": 3
+            },
+            {
+              "property_type": 53,
+              "value": "12.3%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "5",
+              "times": 2
+            },
+            {
+              "property_type": 33,
+              "value": "3.8%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61082,
+          "pos": 2,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 29,
+            "value": "352",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 52,
+              "value": "6.1%",
+              "times": 2
+            },
+            {
+              "property_type": 53,
+              "value": "18.7%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 33,
+              "value": "7.3%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61083,
+          "pos": 3,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 52,
+            "value": "32.4%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 53,
+              "value": "18.7%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 33,
+              "value": "7.3%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "3.4%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61084,
+          "pos": 4,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 51,
+            "value": "25",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 52,
+              "value": "5.1%",
+              "times": 2
+            },
+            {
+              "property_type": 53,
+              "value": "15.5%",
+              "times": 3
+            },
+            {
+              "property_type": 33,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "8.2%",
+              "times": 2
+            }
+          ]
+        }
+      ],
+      "ornaments": [
+        {
+          "id": 63115,
+          "pos": 5,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 22,
+            "value": "38.8%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 52,
+              "value": "7.7%",
+              "times": 3
+            },
+            {
+              "property_type": 53,
+              "value": "11.6%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 33,
+              "value": "4.3%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 63116,
+          "pos": 6,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 33,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 52,
+              "value": "5.8%",
+              "times": 2
+            },
+            {
+              "property_type": 53,
+              "value": "16.8%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "5",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "6.9%",
+              "times": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1101,
+      "level": 80,
+      "rank": 0,
+      "equip": {
+        "id": 23003,
+        "level": 80,
+        "rank": 1
+      },
+      "skills": [
+        {
+          "point_id": 1101210,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101209,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101208,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101207,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101206,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101205,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101204,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101203,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101202,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101201,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101103,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101102,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101101,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101007,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101004,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101003,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101002,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1101001,
+          "level": 6,
+          "is_activated": true,
+          "is_rank_work": false
+        }
+      ],
+      "servant_detail": {
+        "servant_skills": []
+      },
+      "relics": [
+        {
+          "id": 61141,
+          "pos": 1,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 27,
+            "value": "705",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 53,
+              "value": "12.3%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "7",
+              "times": 3
+            },
+            {
+              "property_type": 32,
+              "value": "6.9%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "7.3%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61142,
+          "pos": 2,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 29,
+            "value": "352",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 53,
+              "value": "18.7%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "7.3%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "3.4%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61143,
+          "pos": 3,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 53,
+            "value": "64.8%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "10.3%",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "10.2%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61144,
+          "pos": 4,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 51,
+            "value": "25",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 53,
+              "value": "15.5%",
+              "times": 3
+            },
+            {
+              "property_type": 32,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "8.2%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "5.4%",
+              "times": 1
+            }
+          ]
+        }
+      ],
+      "ornaments": [
+        {
+          "id": 63175,
+          "pos": 5,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 32,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 53,
+              "value": "11.6%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "6",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "8.6%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 63176,
+          "pos": 6,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 54,
+            "value": "19.4%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 53,
+              "value": "16.8%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "5",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "6.9%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "3.8%",
+              "times": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1106,
+      "level": 80,
+      "rank": 0,
+      "equip": {
+        "id": 21015,
+        "level": 80,
+        "rank": 1
+      },
+      "skills": [
+        {
+          "point_id": 1106210,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106209,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106208,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106207,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106206,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106205,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106204,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106203,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106202,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106201,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106103,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106102,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106101,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106007,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106004,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106003,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106002,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1106001,
+          "level": 6,
+          "is_activated": true,
+          "is_rank_work": false
+        }
+      ],
+      "servant_detail": {
+        "servant_skills": []
+      },
+      "relics": [
+        {
+          "id": 61041,
+          "pos": 1,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 27,
+            "value": "705",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 56,
+              "value": "12.5%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "7.3%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "3.4%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61042,
+          "pos": 2,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 29,
+            "value": "352",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 56,
+              "value": "6.9%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "6",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "8.2%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61043,
+          "pos": 3,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 56,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "6",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "8.2%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "5.4%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61044,
+          "pos": 4,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 51,
+            "value": "25",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 56,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "11.2%",
+              "times": 3
+            },
+            {
+              "property_type": 32,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "8.6%",
+              "times": 2
+            }
+          ]
+        }
+      ],
+      "ornaments": [
+        {
+          "id": 63125,
+          "pos": 5,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 32,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 56,
+              "value": "11.2%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "5",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "6.9%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "4.8%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 63126,
+          "pos": 6,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 54,
+            "value": "19.4%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 56,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "7",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "7.3%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "7.7%",
+              "times": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1217,
+      "level": 80,
+      "rank": 0,
+      "equip": {
+        "id": 23017,
+        "level": 80,
+        "rank": 1
+      },
+      "skills": [
+        {
+          "point_id": 1217210,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217209,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217208,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217207,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217206,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217205,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217204,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217203,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217202,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217201,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217103,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217102,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217101,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217007,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217004,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217003,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217002,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1217001,
+          "level": 6,
+          "is_activated": true,
+          "is_rank_work": false
+        }
+      ],
+      "servant_detail": {
+        "servant_skills": []
+      },
+      "relics": [
+        {
+          "id": 61011,
+          "pos": 1,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 27,
+            "value": "705",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "10.3%",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "10.2%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61012,
+          "pos": 2,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 29,
+            "value": "352",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "6",
+              "times": 3
+            },
+            {
+              "property_type": 32,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "8.2%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "5.4%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61013,
+          "pos": 3,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 55,
+            "value": "34.5%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "11.2%",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "8.6%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61014,
+          "pos": 4,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 51,
+            "value": "25",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 32,
+              "value": "11.2%",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 27,
+              "value": "38",
+              "times": 1
+            }
+          ]
+        }
+      ],
+      "ornaments": [
+        {
+          "id": 63025,
+          "pos": 5,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 32,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "5",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "12%",
+              "times": 3
+            },
+            {
+              "property_type": 34,
+              "value": "9.1%",
+              "times": 2
+            },
+            {
+              "property_type": 27,
+              "value": "76",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 63026,
+          "pos": 6,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 54,
+            "value": "19.4%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "7",
+              "times": 3
+            },
+            {
+              "property_type": 32,
+              "value": "7.3%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "4.3%",
+              "times": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1310,
+      "level": 80,
+      "rank": 0,
+      "equip": {
+        "id": 23025,
+        "level": 80,
+        "rank": 1
+      },
+      "skills": [
+        {
+          "point_id": 1310210,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310209,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310208,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310207,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310206,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310205,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310204,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310203,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310202,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310201,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310103,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310102,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310101,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310007,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310004,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310003,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310002,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1310001,
+          "level": 6,
+          "is_activated": true,
+          "is_rank_work": false
+        }
+      ],
+      "servant_detail": {
+        "servant_skills": []
+      },
+      "relics": [
+        {
+          "id": 61191,
+          "pos": 1,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 27,
+            "value": "705",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "15.5%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 33,
+              "value": "8.2%",
+              "times": 2
+            },
+            {
+              "property_type": 29,
+              "value": "21",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61192,
+          "pos": 2,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 29,
+            "value": "352",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "11.6%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "6",
+              "times": 3
+            },
+            {
+              "property_type": 33,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "6.9%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61193,
+          "pos": 3,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 33,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "16.8%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "5",
+              "times": 2
+            },
+            {
+              "property_type": 29,
+              "value": "33",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "3.8%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61194,
+          "pos": 4,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 51,
+            "value": "25",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "12.9%",
+              "times": 2
+            },
+            {
+              "property_type": 33,
+              "value": "12%",
+              "times": 3
+            },
+            {
+              "property_type": 29,
+              "value": "35",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "7.7%",
+              "times": 2
+            }
+          ]
+        }
+      ],
+      "ornaments": [
+        {
+          "id": 63165,
+          "pos": 5,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 33,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "18.1%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 29,
+              "value": "38",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "3.4%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 63166,
+          "pos": 6,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 59,
+            "value": "64.8%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 33,
+              "value": "12.9%",
+              "times": 3
+            },
+            {
+              "property_type": 29,
+              "value": "40",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "8.6%",
+              "times": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1303,
+      "level": 80,
+      "rank": 0,
+      "equip": {
+        "id": 23019,
+        "level": 80,
+        "rank": 1
+      },
+      "skills": [
+        {
+          "point_id": 1303210,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303209,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303208,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303207,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303206,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303205,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303204,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303203,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303202,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303201,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303103,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303102,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303101,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303007,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303004,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303003,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303002,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1303001,
+          "level": 6,
+          "is_activated": true,
+          "is_rank_work": false
+        }
+      ],
+      "servant_detail": {
+        "servant_skills": []
+      },
+      "relics": [
+        {
+          "id": 61181,
+          "pos": 1,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 27,
+            "value": "705",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "11.6%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "6",
+              "times": 3
+            },
+            {
+              "property_type": 32,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "6.9%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61182,
+          "pos": 2,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 29,
+            "value": "352",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "16.8%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "5",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "6.9%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "3.8%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61183,
+          "pos": 3,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 32,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "12.9%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "7",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "7.3%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "9.7%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61184,
+          "pos": 4,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 51,
+            "value": "25",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "18.1%",
+              "times": 3
+            },
+            {
+              "property_type": 32,
+              "value": "7.3%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "4.3%",
+              "times": 1
+            }
+          ]
+        }
+      ],
+      "ornaments": [
+        {
+          "id": 63075,
+          "pos": 5,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 32,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "11%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "7",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "8.2%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "10.8%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 63076,
+          "pos": 6,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 59,
+            "value": "64.8%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "7",
+              "times": 3
+            },
+            {
+              "property_type": 32,
+              "value": "8.2%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "5.4%",
+              "times": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8005,
+      "level": 80,
+      "rank": 0,
+      "equip": {
+        "id": 21056,
+        "level": 80,
+        "rank": 1
+      },
+      "skills": [
+        {
+          "point_id": 8005210,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005209,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005208,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005207,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005206,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005205,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005204,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005203,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005202,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005201,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005103,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005102,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005101,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005007,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005004,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005003,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005002,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 8005001,
+          "level": 6,
+          "is_activated": true,
+          "is_rank_work": false
+        }
+      ],
+      "servant_detail": {
+        "servant_skills": []
+      },
+      "relics": [
+        {
+          "id": 61181,
+          "pos": 1,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 27,
+            "value": "705",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "16.8%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "5",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "3.8%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61182,
+          "pos": 2,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 29,
+            "value": "352",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "12.9%",
+              "times": 2
+            },
+            {
+              "property_type": 51,
+              "value": "7",
+              "times": 3
+            },
+            {
+              "property_type": 34,
+              "value": "9.1%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "7.7%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61183,
+          "pos": 3,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 32,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "18.1%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "9.7%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "3.4%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61184,
+          "pos": 4,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 51,
+            "value": "25",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "11%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "16.2%",
+              "times": 3
+            },
+            {
+              "property_type": 32,
+              "value": "8.2%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "8.6%",
+              "times": 2
+            }
+          ]
+        }
+      ],
+      "ornaments": [
+        {
+          "id": 63075,
+          "pos": 5,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 34,
+            "value": "54%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "19.4%",
+              "times": 3
+            },
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "4.3%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 63076,
+          "pos": 6,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 59,
+            "value": "64.8%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "13.5%",
+              "times": 3
+            },
+            {
+              "property_type": 32,
+              "value": "6.9%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "7.3%",
+              "times": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1301,
+      "level": 80,
+      "rank": 0,
+      "equip": {
+        "id": 21035,
+        "level": 80,
+        "rank": 1
+      },
+      "skills": [
+        {
+          "point_id": 1301210,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301209,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301208,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301207,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301206,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301205,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301204,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301203,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301202,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301201,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301103,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301102,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301101,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301007,
+          "level": 1,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301004,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301003,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301002,
+          "level": 10,
+          "is_activated": true,
+          "is_rank_work": false
+        },
+        {
+          "point_id": 1301001,
+          "level": 6,
+          "is_activated": true,
+          "is_rank_work": false
+        }
+      ],
+      "servant_detail": {
+        "servant_skills": []
+      },
+      "relics": [
+        {
+          "id": 61191,
+          "pos": 1,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 27,
+            "value": "705",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "5",
+              "times": 2
+            },
+            {
+              "property_type": 59,
+              "value": "18.1%",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "7.3%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "7.7%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61192,
+          "pos": 2,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 29,
+            "value": "352",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "7",
+              "times": 3
+            },
+            {
+              "property_type": 59,
+              "value": "11%",
+              "times": 2
+            },
+            {
+              "property_type": 57,
+              "value": "7.7%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "3.4%",
+              "times": 1
+            }
+          ]
+        },
+        {
+          "id": 61193,
+          "pos": 3,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 55,
+            "value": "34.5%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 59,
+              "value": "19.4%",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "8.2%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "8.6%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 61194,
+          "pos": 4,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 51,
+            "value": "25",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 59,
+              "value": "19.4%",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "8.2%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "8.6%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "5.4%",
+              "times": 1
+            }
+          ]
+        }
+      ],
+      "ornaments": [
+        {
+          "id": 63165,
+          "pos": 5,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 32,
+            "value": "43.2%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "4",
+              "times": 2
+            },
+            {
+              "property_type": 59,
+              "value": "16.2%",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "6.9%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "9.1%",
+              "times": 2
+            }
+          ]
+        },
+        {
+          "id": 63166,
+          "pos": 6,
+          "rarity": 5,
+          "level": 15,
+          "main_property": {
+            "property_type": 59,
+            "value": "64.8%",
+            "times": 0
+          },
+          "properties": [
+            {
+              "property_type": 51,
+              "value": "6",
+              "times": 3
+            },
+            {
+              "property_type": 57,
+              "value": "6.9%",
+              "times": 2
+            },
+            {
+              "property_type": 32,
+              "value": "7.3%",
+              "times": 2
+            },
+            {
+              "property_type": 34,
+              "value": "4.8%",
+              "times": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

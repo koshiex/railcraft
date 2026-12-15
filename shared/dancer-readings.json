@@ -1,0 +1,144 @@
+{
+  "kind": "railcraft-observations",
+  "version": 1,
+  "model": "rc-1.4",
+  "profile": {
+    "version": 1,
+    "team": [
+      {
+        "charId": "1203",
+        "level": 70,
+        "eidolon": 0,
+        "inactiveTraces": [9, 10],
+        "skillLevels": {
+          "basic": 6,
+          "skill": 10,
+          "ult": 10,
+          "talent": 10
+        },
+        "lightcone": null,
+        "relics": null,
+        "statOverrides": {
+          "atk": 1000,
+          "spd": 100,
+          "critRate": 0,
+          "elementDmg": 0,
+          "breakEffect": 0.694
+        },
+        "policy": {
+          "mode": "basicOnly",
+          "ultMode": "off",
+          "sequence": "EAA",
+          "buffTarget": null,
+          "fuaPerTurn": null
+        }
+      },
+      {
+        "charId": "8005",
+        "level": 80,
+        "eidolon": 0,
+        "inactiveTraces": [],
+        "skillLevels": {
+          "basic": 6,
+          "skill": 10,
+          "ult": 10,
+          "talent": 10
+        },
+        "lightcone": null,
+        "relics": null,
+        "statOverrides": {
+          "atk": 1000,
+          "spd": 100,
+          "critRate": 0,
+          "elementDmg": 0,
+          "breakEffect": 2.442
+        },
+        "policy": {
+          "mode": "basicOnly",
+          "ultMode": "asap",
+          "sequence": "EAA",
+          "buffTarget": null,
+          "fuaPerTurn": null
+        }
+      }
+    ],
+    "enemy": {
+      "name": "Контрольная цель",
+      "level": 70,
+      "count": 5,
+      "spd": 50,
+      "toughness": 120,
+      "weak": [],
+      "res": {
+        "Physical": 0,
+        "Fire": 0,
+        "Ice": 0,
+        "Thunder": 0,
+        "Wind": 0,
+        "Quantum": 0,
+        "Imaginary": 0.2
+      },
+      "extraDefShred": 0,
+      "extraResShred": 0,
+      "extraVuln": 0,
+      "mode": "broken"
+    },
+    "battle": {
+      "cycles": 1,
+      "startSP": 3,
+      "startEnergyPct": 1
+    },
+    "options": {
+      "critMode": "never",
+      "beamWidth": 2,
+      "techniques": false,
+      "ignoreConditions": false
+    }
+  },
+  "readings": [
+    {
+      "at": {
+        "action": "A",
+        "charId": "1203",
+        "skillId": "120301",
+        "position": null,
+        "occurrence": 1,
+        "av": 100,
+        "field": "hit",
+        "hit": {
+          "index": 1,
+          "charId": "1203",
+          "type": "superBreak",
+          "element": "Imaginary",
+          "memo": false,
+          "rolls": null
+        }
+      },
+      "observed": 2546,
+      "tolerance": 0.5,
+      "note": "Суперпробитие под «Подтанцовкой». Замер игрока на WIKIWIKI от 04.01.2025."
+    },
+    {
+      "at": {
+        "action": "A",
+        "charId": "8005",
+        "skillId": "800501",
+        "position": null,
+        "occurrence": 1,
+        "av": 100,
+        "field": "hit",
+        "hit": {
+          "index": 1,
+          "charId": "8005",
+          "type": "superBreak",
+          "element": "Imaginary",
+          "memo": false,
+          "rolls": null
+        }
+      },
+      "observed": 7123,
+      "tolerance": 0.5,
+      "note": "Суперпробитие под «Подтанцовкой». Замер игрока на WIKIWIKI от 04.01.2025."
+    }
+  ]
+}

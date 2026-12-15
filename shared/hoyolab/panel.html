@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Railcraft · Импорт</title>
+    <link rel="stylesheet" href="panel.css" />
+    <script src="panel.js" type="module"></script>
+  </head>
+  <body>
+    <main>
+      <header><strong>Railcraft</strong><span>Honkai: Star Rail</span></header>
+      <section>
+        <h1>Герои из Боевой хроники</h1>
+        <p>
+          В HoYoLAB выберите своего персонажа и сервер. Панель обновит страницу и один раз прочитает список
+          героев и надетых вещей.
+        </p>
+        <button type="button" id="read" disabled>Загрузить персонажей</button>
+        <button type="button" id="stop" class="quiet" hidden>Отменить загрузку</button>
+        <p id="status" role="status"></p>
+        <div id="result" hidden>
+          <dl>
+            <div>
+              <dt>Герои</dt>
+              <dd id="heroes"></dd>
+            </div>
+            <div>
+              <dt>Реликвии</dt>
+              <dd id="gear"></dd>
+            </div>
+            <div>
+              <dt>Конусы</dt>
+              <dd id="cones"></dd>
+            </div>
+          </dl>
+          <p id="detail"></p>
+        </div>
+      </section>
+      <section>
+        <h2>Передача в Railcraft</h2>
+        <p>
+          В приложении откройте «Импорт» → «HoYoLAB» и нажмите «Подключить вкладку». Сверьте адрес и номер
+          перед отправкой.
+        </p>
+        <div id="links"></div>
+        <div id="local" hidden>
+          <button type="button" class="quiet" id="download">Скачать JSON</button>
+          <button type="button" class="quiet" id="clear">Очистить</button>
+        </div>
+      </section>
+      <footer>
+        Панель оставляет только игровые параметры без UID и имени. Не запрашивает пароль или cookies. Список
+        хранится в памяти до отправки, очистки или закрытия панели.
+      </footer>
+    </main>
+  </body>
+</html>
