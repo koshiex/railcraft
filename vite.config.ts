@@ -42,6 +42,12 @@ export default defineConfig({
   ],
   build: {
     assetsInlineLimit: 0,
+    // Let import() fetch the lazy entry once even after a rebuild makes its
+    // old URL return 404. Still preload its dependencies and stylesheets.
+    modulePreload: {
+      resolveDependencies: (file, deps, { hostType }) =>
+        hostType === 'js' ? deps.filter((dep) => dep !== file) : deps,
+    },
     rollupOptions: {
       output: {
         manualChunks: {

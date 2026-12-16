@@ -125,6 +125,10 @@ export function draftItems(c: Catalog, m: Member): Piece[] {
 }
 function same(old: Piece, item: Piece) {
   return (
+    old.id === item.id &&
+    old.slot === item.slot &&
+    old.owner === item.owner &&
+    old.locked === item.locked &&
     old.setId === item.setId &&
     old.level === item.level &&
     old.main === item.main &&
@@ -132,7 +136,13 @@ function same(old: Piece, item: Piece) {
     Object.entries(old.subStats).every(([k, v]) => item.subStats[k] === v)
   )
 }
-export function finalItems(p: Profile, slot: number, m: Member, items: Piece[]) {
+export function finalItems(
+  p: Profile,
+  slot: number,
+  m: Member,
+  items: Piece[],
+  available?: ReadonlyMap<string, Piece>,
+) {
   const original = m.relics && 'items' in m.relics ? m.relics.items : []
   const used = new Set(
     p.team.flatMap((t, i) =>
@@ -140,8 +150,13 @@ export function finalItems(p: Profile, slot: number, m: Member, items: Piece[]) 
     ),
   )
   for (const x of original) used.add(x.id)
+  for (const item of items) if (available?.has(item.id)) used.add(item.id)
   return items.map((item) => {
+    // Reopening an old profile must not rewrite untouched owners or locks.
+    // Equal rolls alone cannot identify an explicitly selected copy either.
     const old = original.find((x) => x.slot === item.slot)
-    return old && same(old, item) ? old : manual(item, m.charId, used)
+    if (old && same(old, item)) return old
+    const source = available?.get(item.id)
+    return source && same(source, item) ? source : manual(item, m.charId, used)
   })
 }

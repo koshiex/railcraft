@@ -1,30 +1,46 @@
+import { hasScriptedAttacks } from '../shared/formation.js'
 import { useState, useEffect, useRef } from 'react'
-import { Dices, ChevronDown, Play } from 'lucide-react'
+import { ChevronDown, Play } from 'lucide-react'
 import { fmt, errorText, percent, request, type Catalog, type Report } from './domain'
-import { guardFields, Notice, Numeric } from './ui'
+import { guardFields, Notice, Numeric, Segments } from './ui'
 import { Replay } from './results'
 import { checkReplay, type Series } from './series'
 import type { RankedPair } from './floor'
-import { evaluateRepeats, seriesJobs, type Repeats } from './floor-series'
+import { evaluateRepeats, seriesJobs, repeatDefaults, type Repeats } from './floor-series'
 
 export type Samples = Map<RankedPair, Repeats>
+const plural = new Intl.PluralRules('ru')
 export function FloorRepeats({
   rows,
   selected,
+  account,
   update,
 }: {
   rows: RankedPair[]
   selected?: Repeats
+  account?: { row: RankedPair; shortlist: RankedPair[]; onSingle: (result: Repeats) => void }
   update: (result?: Samples) => void
 }) {
-  const [seed, setSeed] = useState(73101)
-  const [iterations, setIterations] = useState(32)
+  const [seed, setSeed] = useState(repeatDefaults.seed)
+  const [iterations, setIterations] = useState(repeatDefaults.iterations)
   const [done, progress] = useState<number | null>(null)
   const [error, fail] = useState('')
   const current = useRef<AbortController | null>(null)
-  useEffect(() => () => current.current?.abort(), [])
+  useEffect(() => () => stop(), [])
   const busy = done != null
-  const count = seriesJobs(rows).length
+  const limited = account && account.shortlist.length < rows.length
+  const [scope, setScope] = useState<'one' | 'leaders' | 'all'>(limited ? 'leaders' : 'all')
+  const single = scope === 'one' ? account?.row : undefined
+  const targets = single ? [single] : scope === 'leaders' && account ? account.shortlist : rows
+  useEffect(
+    () => () => {
+      if (single) stop()
+    },
+    [single],
+  )
+  const jobs = seriesJobs(targets)
+  const count = jobs.length
+  const survival = jobs.every((t) => hasScriptedAttacks(t.profile.enemy))
   const controls = useRef<HTMLDetailsElement>(null)
   function stop() {
     current.current?.abort()
@@ -33,7 +49,8 @@ export function FloorRepeats({
   }
   function clear() {
     fail('')
-    if (selected) update()
+    // An account ranking stays visible until the replacement run succeeds.
+    if (selected && !account) update()
   }
   async function run() {
     clear()
@@ -42,7 +59,7 @@ export function FloorRepeats({
     progress(0)
     try {
       const result = await evaluateRepeats(
-        rows,
+        targets,
         { seed, iterations },
         controller.signal,
         (q) => request<Series>('trials', q, controller.signal),
@@ -51,7 +68,8 @@ export function FloorRepeats({
         },
       )
       if (current.current === controller) {
-        update(result)
+        if (single && account) account.onSingle(result.get(single)!)
+        else update(result)
         if (controls.current) {
           controls.current.open = false
           controls.current.querySelector('summary')?.focus({ preventScroll: true })
@@ -68,19 +86,52 @@ export function FloorRepeats({
   return (
     <details ref={controls} className="disclosure pair-check" onClickCapture={guardFields}>
       <summary>
+        <span>Проверка стабильности</span>
         <span>
-          <Dices />
-          Проверка стабильности
-        </span>
-        <span>
-          {busy ? done + ' / ' + count : selected ? 'Настройки' : 'Серия боёв'} <ChevronDown />
+          {busy
+            ? done + ' / ' + count
+            : account && rows.length > 1
+              ? '· Выбрать пары'
+              : selected
+                ? '· Настройки'
+                : '· ' +
+                  iterations +
+                  (plural.select(iterations) === 'few' ? ' повтора' : ' повторов') +
+                  ' на каждую пару'}
+          <ChevronDown />
         </span>
       </summary>
       <div className="prose">
         <p>
-          Разыграем криты, выбор целей и часть случайных эффектов. Попытка засчитывается, если оба отряда
-          успели и всем героям хватило HP.
+          Разыграем криты, выбор целей и часть случайных эффектов.{' '}
+          {survival
+            ? 'Попытка засчитывается, если оба отряда успели и избежали потерь и полного захвата.'
+            : 'Оценим только прохождение обоих узлов в срок. Для оценки выживания включите атаки врагов.'}
         </p>
+        {account && rows.length > 1 && (
+          <fieldset className="stack" disabled={busy}>
+            <legend className="micro">Какие варианты проверить</legend>
+            <Segments
+              value={scope}
+              onChange={(v) => {
+                clear()
+                setScope(v)
+              }}
+              choices={{
+                one: 'Эта пара',
+                ...(limited ? { leaders: 'Финалисты' } : {}),
+                all: 'Все пары',
+              }}
+            />
+            <small>
+              {single
+                ? 'Проверим выбранную пару отдельно. Общий рейтинг сохранится.'
+                : (scope === 'leaders'
+                    ? 'Финалисты исходного поиска со всеми проверенными расстановками. '
+                    : 'Все варианты из рейтинга. ') + 'Новая серия заменит предыдущую после расчёта.'}
+            </small>
+          </fieldset>
+        )}
         <fieldset className="fields two trial-controls" disabled={busy}>
           <Numeric
             label="Начальное число для узла 1"
@@ -109,9 +160,10 @@ export function FloorRepeats({
             </select>
           </label>
         </fieldset>
-        <small>
-          На узле 2 начальное число на единицу больше. Попытки объединяются по номеру. Пар в рейтинге ·{' '}
-          {fmt(rows.length)}. Всего боёв · {fmt(count * iterations)}.
+        <small data-testid="series-size">
+          На узле 2 начальное число на единицу больше. Попытки объединяются по номеру. Пар для проверки ·{' '}
+          {fmt(targets.length)}. Узлов × повторов · {fmt(count)} × {fmt(iterations)} ={' '}
+          {fmt(count * iterations)} боёв.
         </small>
         <div className="inline wrap">
           {busy ? (
@@ -126,7 +178,7 @@ export function FloorRepeats({
             </>
           ) : (
             <button className="primary" onClick={run}>
-              Проверить пары
+              {single ? 'Проверить пару' : 'Проверить пары'}
             </button>
           )}
         </div>
@@ -137,11 +189,12 @@ export function FloorRepeats({
 }
 
 export function PairStatistics({ sample: s }: { sample: Repeats }) {
+  const survival = !!s.left.series.lethal && !!s.right.series.lethal
   return (
     <section className="pair-sample stack" aria-live="polite" data-testid="pair-sample">
       <div className="floor-kpis">
         <div>
-          Оба узла без нехватки HP
+          {survival ? 'Оба узла без потерь' : 'Оба узла в срок'}
           <b>
             {s.success}{' '}
             <small>
@@ -163,28 +216,36 @@ export function PairStatistics({ sample: s }: { sample: Repeats }) {
         </div>
       </div>
       <small>
-        Не хватило HP · {s.unsafe}. Не успели при достаточных HP · {s.incomplete}. Каждый повтор учтён один
+        {!survival
+          ? 'Без проверки выживания.'
+          : s.captured
+            ? `Не хватило HP или захвачен весь отряд · ${s.unsafe}. Из них с захватом · ${s.captured}.`
+            : `Не хватило HP · ${s.unsafe}.`}{' '}
+        {survival ? 'Не успели при достаточных HP' : 'Не успели'} · {s.incomplete}. Каждый повтор учтён один
         раз. Небольшая разница между парами может быть случайной.
       </small>
     </section>
   )
 }
 
-export function NodeReplay({
-  c,
-  job,
-  sample: s,
-}: {
+type AttemptProps = {
   c: Catalog
   job: RankedPair['left']
   sample: Repeats['left']
-}) {
+}
+
+function OpenAttempt({
+  c,
+  job,
+  sample: s,
+  number,
+  success = false,
+}: AttemptProps & { number: number; success?: boolean }) {
   const [fight, show] = useState<Report>()
   const [error, fail] = useState('')
   const [busy, loading] = useState(false)
   const current = useRef<AbortController | null>(null)
   useEffect(() => () => current.current?.abort(), [])
-  const number = s.firstLethal ?? s.firstTimeout ?? 1
   const title = 'Узел ' + job.half + ' · бой №' + number
   async function open() {
     const controller = new AbortController()
@@ -207,26 +268,59 @@ export function NodeReplay({
     }
   }
   return (
+    <>
+      <button className="link" disabled={busy} onClick={open}>
+        <Play size={14} />
+        {busy ? 'Загрузка…' : success ? 'Успешный бой · узел ' + job.half : title}
+      </button>
+      {error && <Notice alert>{error}</Notice>}
+      {fight && <Replay title={title} fight={fight} p={job.profile} c={c} close={() => show(undefined)} />}
+    </>
+  )
+}
+
+export function WinningReplays({ row, sample, c }: { row: RankedPair; sample: Repeats; c: Catalog }) {
+  const number = sample.firstSuccess
+  if (!number) return null
+  const i = number - 1
+  return (
+    <div className="inline wrap" data-testid="winning-replays">
+      <b>
+        Попытка №{number} · циклов {sample.left.cycles[i]! + sample.right.cycles[i]!}
+      </b>
+      <OpenAttempt number={number} job={row.left} c={c} sample={sample.left} success />
+      <OpenAttempt number={number} job={row.right} c={c} sample={sample.right} success />
+    </div>
+  )
+}
+
+export function NodeReplay({ c, job, sample: s }: AttemptProps) {
+  const number = s.firstLethal ?? s.firstCapture ?? s.firstTimeout ?? 1
+  return (
     <div className="node-sample">
       <b>
         Успешно · {s.success} из {s.cycles.length}
       </b>
       <small>
-        Не хватило HP · {s.unsafe.size} · Не успели · {s.timeouts}
+        {s.series.lethal ? 'Не хватило HP · ' + s.series.lethal.length : 'Без проверки выживания'}{' '}
+        {s.captured.size > 0 && '· Захват · ' + s.captured.size} · Не успели · {s.timeouts}
       </small>
       {s.series.fallback > 0 && (
         <small>Попыток с заменой автоматических действий · {s.series.fallback}</small>
       )}
       <small>Начальное число {s.seed}</small>
       <div className="inline wrap">
-        <button className="link" disabled={busy} onClick={open}>
-          <Play size={14} />
-          {busy ? 'Загрузка…' : title}
-        </button>
-        <small>{s.firstLethal ? 'Не хватило HP' : s.firstTimeout ? 'Не успели' : 'Первый бой'}</small>
+        <OpenAttempt number={number} job={job} c={c} sample={s} />
+        <small>
+          {s.firstLethal
+            ? 'Не хватило HP'
+            : s.firstCapture
+              ? 'Полный захват'
+              : s.firstTimeout
+                ? 'Не успели'
+                : 'Первый бой'}
+        </small>
       </div>
-      {error && <Notice alert>{error}</Notice>}
-      {fight && <Replay title={title} fight={fight} p={job.profile} c={c} close={() => show(undefined)} />}
     </div>
   )
 }

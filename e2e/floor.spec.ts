@@ -1,13 +1,14 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { avatar, output } from '../test-support/showcase.js'
+import { pickMembers, pickPreset } from './floor-pick'
 
 async function floor(page: Page) {
   await page.goto('/')
   await expect(page.getByTestId('total')).toBeVisible()
   const b = (name: string) => page.getByRole('button', { name, exact: true })
   const field = (name: string) => page.getByRole('combobox', { name, exact: true })
-  await b('Зал').click()
+  await b('Этаж').click()
   await expect(page.getByRole('heading', { name: 'Два отряда на этаж' })).toBeVisible()
   return { b, field }
 }
@@ -18,11 +19,11 @@ test('Two squads, directed assignment, winner replay and return to ranking on mo
   await expect(count).toContainText('598')
   await expect(count).toContainText('56')
   await field('Этаж').selectOption('6')
-  await field('Отряд на узел 1').selectOption('preset5')
-  await field('Отряд на узел 2').selectOption('preset21')
+  await pickPreset(page, 1, 'preset5')
+  await pickPreset(page, 2, 'preset21')
   await expect(b('Сравнить пары')).toBeDisabled()
   await expect(count).toContainText('общий герой')
-  await field('Отряд на узел 2').selectOption('preset22')
+  await pickPreset(page, 2, 'preset22')
   await expect(count).toContainText('Пар · 1')
   await b('Сравнить пары').click()
   const winner = page.getByTestId('pair-result')
@@ -42,20 +43,24 @@ test('Two squads, directed assignment, winner replay and return to ranking on mo
   expect(res.request().postDataJSON().profile).toEqual(p)
   const data = await res.json()
   await expect(page.getByTestId('wave-switch')).toBeVisible()
-  await b('Зал').click()
+  await b('Этаж').click()
   await expect(winner).toContainText('Радость')
   await expect(page.getByTestId('pair-av-1')).toContainText(
     data.reachedAt.toLocaleString('ru-RU', { maximumFractionDigits: 2 }),
   )
+  await b('Изменить').click()
   await b('Поменять местами').click()
-  await expect(field('Отряд на узел 1')).toHaveValue('preset22')
+  await expect(page.getByRole('button', { name: /^Отряд на узел 1 ·/ })).toHaveAttribute(
+    'data-current',
+    'preset22',
+  )
   await expect(winner).toHaveCount(0)
 })
 
 test('Floor on a file uses eight equipped builds, does not expose the full inventory to the server', async ({
   page,
 }) => {
-  const { b, field } = await floor(page)
+  const { b } = await floor(page)
   const ids = [1001, 1002, 1003, 8008, 1413, 1213, 1013, 1307]
   const sample = output(...ids.map((x) => avatar(x)))
   await b('Загрузить инвентарь').click()
@@ -66,11 +71,7 @@ test('Floor on a file uses eight equipped builds, does not expose the full inven
   })
   await b('Использовать в Зале').click()
   await expect(page.getByText('Из файла · 8 героев', { exact: true })).toBeVisible()
-  for (const half of [1, 2]) {
-    await field('Отряд на узел ' + half).selectOption('custom')
-    for (let i = 1; i <= 4; i++)
-      await field('Герой ' + i + ' · узел ' + half).selectOption(String(ids[4 * (half - 1) + i - 1]))
-  }
+  for (const half of [1, 2]) await pickMembers(page, half, ids.slice(4 * (half - 1), 4 * half))
   const jobs: unknown[] = []
   page.on('request', (req) => {
     if (req.url().endsWith('/api/clear')) jobs.push(req.postDataJSON())
@@ -101,7 +102,7 @@ test('Floor screen supports cancellation and a fresh ranking on a different stag
   await expect(b('Сравнить пары')).toBeEnabled()
   await page.unroute('**/api/clear')
   await field('Этаж').selectOption('1')
-  await field('Отряд на узел 1').selectOption('preset5')
+  await pickPreset(page, 1, 'preset5')
   await field('Лимит интервалов').selectOption('1')
   await b('Сравнить пары').click()
   await expect(page.getByTestId('pair-result')).toBeVisible()
@@ -116,16 +117,16 @@ test('Lethal enemy attack demotes a faster pair on mobile and the player can cha
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 790 })
-  const { b, field } = await floor(page)
+  const { b } = await floor(page)
   let jobs = 0
   page.on('request', (r) => {
     if (r.url().endsWith('/api/clear')) jobs++
   })
-  await field('Отряд на узел 2').selectOption('preset5')
+  await pickPreset(page, 2, 'preset5')
   await b('Сравнить пары').click()
   const winner = page.getByTestId('pair-result')
   const risk = page.getByTestId('pair-risk')
-  const check = page.getByRole('checkbox', { name: 'Сначала пары без нехватки HP' })
+  const check = page.getByRole('switch', { name: /Сначала пары, где все выжили|Безопасные выше/ })
   await expect(winner).toBeVisible({ timeout: 60000 })
   await expect(winner).toContainText('Оба узла без нехватки HP · 0 из')
   await expect(check).toBeChecked()
@@ -157,11 +158,11 @@ test('Nikador on a phone shows the ten recipients, accepts manual hits and can b
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 812 })
-  const { b, field } = await floor(page)
+  const { b } = await floor(page)
   const script = page.getByLabel('Удары Никадора', { exact: true })
   await expect(script).toBeChecked()
-  await field('Отряд на узел 1').selectOption('preset5')
-  await field('Отряд на узел 2').selectOption('preset22')
+  await pickPreset(page, 1, 'preset5')
+  await pickPreset(page, 2, 'preset22')
   await b('Сравнить пары').click()
   const right = page.getByTestId('pair-av-2')
   await expect(right).toBeVisible()
@@ -171,7 +172,7 @@ test('Nikador on a phone shows the ten recipients, accepts manual hits and can b
   const volley = data.timeline.find((e: { nikador?: number }) => e.nikador === 14)
   expect(volley.targeting.path).toHaveLength(10)
   expect(volley.wave).toEqual(2)
-  await b('Хронология').click()
+  await b('Журнал').click()
   const detail = page
     .locator('details')
     .filter({ has: page.locator('summary.event').filter({ hasText: 'Приказ на испепеление дня и ночи' }) })
@@ -197,7 +198,8 @@ test('Nikador on a phone shows the ten recipients, accepts manual hits and can b
   await expect(target.locator('option:checked')).toHaveText('Без атак')
   await expect(page.getByLabel('Призыв копий', { exact: true })).toBeChecked()
   await b('Готово').click()
-  await b('Зал').click()
+  await b('Этаж').click()
+  await b('Изменить').click()
   await script.uncheck()
   await expect(right).toHaveCount(0)
   await b('Сравнить пары').click()
@@ -224,13 +226,14 @@ test('Floor series on mobile matches each seed, replays a flagged attack and res
 }) => {
   await page.setViewportSize({ width: 320, height: 812 })
   const { b, field } = await floor(page)
-  await field('Отряд на узел 1').selectOption('preset5')
-  await field('Отряд на узел 2').selectOption('preset22')
+  await pickPreset(page, 1, 'preset5')
+  await pickPreset(page, 2, 'preset22')
   const seeds: number[] = []
   page.on('request', (r) => {
     if (r.url().endsWith('/api/trials')) seeds.push(r.postDataJSON().seed)
   })
   await b('Сравнить пары').click()
+  await expect(page.getByTestId('pair-result')).toBeVisible({ timeout: 45000 })
   await page.getByText('Проверка стабильности', { exact: true }).click()
   const seed = page.getByLabel('Начальное число для узла 1')
   await seed.fill('4294967295')
@@ -289,8 +292,9 @@ test('Floor series cancellation discards both lanes and reranking makes no new r
 }) => {
   const { b, field } = await floor(page)
   await field('Этаж').selectOption('6')
-  await field('Отряд на узел 1').selectOption('preset5')
+  await pickPreset(page, 1, 'preset5')
   await b('Сравнить пары').click()
+  await expect(page.getByTestId('pair-result')).toBeVisible({ timeout: 45000 })
   await page.getByText('Проверка стабильности', { exact: true }).click()
   await field('Попыток на узел').selectOption('8')
   let release: () => void = () => {}
@@ -324,6 +328,7 @@ test('Floor series cancellation discards both lanes and reranking makes no new r
   await expect(page.getByTestId('pair-sample')).toContainText('из 8')
   await check.check()
   expect(jobs).toBe(num)
+  await b('Изменить').click()
   await b('Поменять местами').click()
   await expect(page.getByTestId('pair-result')).toHaveCount(0)
 })

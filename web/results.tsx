@@ -9,16 +9,7 @@ import { hasPlannedAttacks } from '../shared/attacks.js'
 import { hasLegionAttacks, hasSamAttacks, hasSwarmAttacks } from '../shared/formation.js'
 import { cycleEnds, firstLethal } from '../shared/objective.js'
 import { useRef, useState, type ReactNode } from 'react'
-import {
-  Activity,
-  BarChart3,
-  ChevronDown,
-  CircleHelp,
-  Download,
-  Gauge,
-  ArrowUpRight,
-  Info,
-} from 'lucide-react'
+import { Activity, ChevronDown, CircleHelp, Download, ArrowUpRight, Info } from 'lucide-react'
 import {
   fmt,
   percent,
@@ -43,6 +34,14 @@ import { Avatar, Element, Modal, Notice, Segments } from './ui'
 
 import { AhaSummary } from './aha'
 import { BattleCurve } from './battle-curve'
+import {
+  attackTotals,
+  CalculationNotice,
+  BattleSummary,
+  Contribution,
+  type BattleSnapshot,
+} from './battle-summary'
+import './battle.css'
 import { ActionStats } from './action-stats'
 import { Trials } from './trials'
 import { Goal } from './objective'
@@ -1163,7 +1162,7 @@ function Breakdown({ r, c }: { r: Report; c: Catalog }) {
               {fmt(r.turbulence.damage)} <em>{percent(r.turbulence.share)}</em>
             </span>
           </div>
-          <Meter color="#efad79" fraction={r.turbulence.share} />
+          <Meter color="var(--gravel)" fraction={r.turbulence.share} />
         </div>
       )}
       {mode === 'member' && <AttackLedger c={c} rows={r.byMember} />}
@@ -1226,6 +1225,40 @@ function Rotation({ r, c }: { r: Report; c: Catalog }) {
           Явно заданные стратегии сохраняются.
         </p>
       )}
+      <Defense r={r} c={c} />
+      <h3>Характеристики до боя</h3>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Герой</th>
+              {(['hp', 'atk', 'def', 'spd', 'critRate', 'critDmg', 'breakEffect', 'elementDmg'] as const).map(
+                (k) => (
+                  <th key={k}>{stats[k]}</th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {r.panels.map((p, i) => (
+              <tr key={i}>
+                <td>{hero(c, r.byMember[i].charId).name}</td>
+                {(
+                  ['hp', 'atk', 'def', 'spd', 'critRate', 'critDmg', 'breakEffect', 'elementDmg'] as const
+                ).map((k) => (
+                  <td key={k}>{statValue(k, p[k])}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+function Defense({ r, c }: { r: Report; c: Catalog }) {
+  return (
+    <>
       {r.byMember.some((m) => m.received) && (
         <>
           <h3>Входящий урон</h3>
@@ -1251,7 +1284,7 @@ function Rotation({ r, c }: { r: Report; c: Catalog }) {
                     <td>{fmt(m.received?.taken ?? 0)}</td>
                     <td>
                       {m.received?.firstLethal != null ? (
-                        <strong className="bad">{fmt(m.received.firstLethal, 2)} AV</strong>
+                        <strong className="danger">{fmt(m.received.firstLethal, 2)} AV</strong>
                       ) : (
                         '—'
                       )}
@@ -1315,44 +1348,10 @@ function Rotation({ r, c }: { r: Report; c: Catalog }) {
           </p>
         </>
       )}
-      <h3>Характеристики до боя</h3>
-      <div className="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Герой</th>
-              {(['hp', 'atk', 'def', 'spd', 'critRate', 'critDmg', 'breakEffect', 'elementDmg'] as const).map(
-                (k) => (
-                  <th key={k}>{stats[k]}</th>
-                ),
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {r.panels.map((p, i) => (
-              <tr key={i}>
-                <td>{hero(c, r.byMember[i].charId).name}</td>
-                {(
-                  ['hp', 'atk', 'def', 'spd', 'critRate', 'critDmg', 'breakEffect', 'elementDmg'] as const
-                ).map((k) => (
-                  <td key={k}>{statValue(k, p[k])}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </>
   )
 }
-function Kpi({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="kpi">
-      <span>{title}</span>
-      <b>{children}</b>
-    </div>
-  )
-}
+
 export function Replay({
   c,
   p,
@@ -1411,146 +1410,220 @@ export function Replay({
   )
 }
 
+type ResultsProps = BattleSnapshot & {
+  c: Catalog
+  load: (profile: Profile) => void
+  current: Profile
+  previous?: BattleSnapshot
+  busy: boolean
+  stale: boolean
+  demo: boolean
+  undo: () => void
+  calculate: () => void
+  improve: (slot: number) => void
+  heroes: () => void
+  save: () => void
+  help: () => void
+}
+
+const tabs = {
+  summary: 'Итог',
+  timeline: 'Журнал',
+  rotation: 'Ротация',
+  defense: 'Защита и HP',
+  trials: 'Серия боёв',
+}
+type View = keyof typeof tabs
+
 export function Results({
   r,
-  c,
   p,
+  c,
   load,
+  current,
+  previous,
+  busy,
   stale,
+  demo,
+  undo,
+  calculate,
+  improve,
+  heroes,
+  save,
   help,
-}: {
-  r: Report
-  c: Catalog
-  p: Profile
-  load: (profile: Profile) => void
-  stale: boolean
-  help: () => void
-}) {
-  const [tab, setTab] = useState<'summary' | 'timeline' | 'rotation'>('summary')
-  const timeline = useRef<HTMLButtonElement>(null)
+}: ResultsProps) {
+  const [tab, setTab] = useState<View>('summary')
+  const navigation = useRef<HTMLElement>(null)
+  const summary = useRef<HTMLDivElement>(null)
   const [jump, setJump] = useState(0)
+  const { attacks, credits } = attackTotals(r)
+  function show(view: View, incoming = false) {
+    setTab(view)
+    setJump((n) => (incoming ? n + 1 : 0))
+    requestAnimationFrame(() => {
+      if (view === 'summary') {
+        summary.current?.focus({ preventScroll: true })
+        window.scrollTo(0, 0)
+        return
+      }
+      const selected = navigation.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')
+      selected?.focus({ preventScroll: true })
+      navigation.current?.scrollIntoView({ block: 'start' })
+    })
+  }
   function inspectAttacks() {
-    setTab('timeline')
-    setJump((n) => n + 1)
-    timeline.current?.focus({ preventScroll: true })
-    timeline.current?.scrollIntoView({ block: 'start' })
+    show('timeline', true)
   }
   const upgrade = !p.enemy.attacks && !p.enemy.incoming && setAttackMode(p.enemy, c, 'auto')
   const mc = r.critSample
-  const lethal = firstLethal(r.byMember)
+  const lead = r.byMember.reduce((a, b) => (a.damage >= b.damage ? a : b))
+  const slot = Math.max(
+    0,
+    current.team.findIndex((m) => m.charId === lead.charId),
+  )
+  const subject = hero(c, current.team[slot].charId).name
+  const analysis = tab !== 'summary'
   return (
-    <div className="results stack">
-      {stale && <Notice>Показан предыдущий расчёт. Нажмите «Рассчитать», чтобы учесть изменения.</Notice>}
-      {upgrade && hasPlannedAttacks(upgrade) && (
-        <Notice>
-          Это сохранение использует прежние правила боя. Для противников доступны сценарии атак.{' '}
-          <button className="link" disabled={stale} onClick={() => load({ ...p, enemy: upgrade })}>
-            Включить атаки и пересчитать
+    <div className={'results' + (analysis ? ' analysis' : '')}>
+      <nav className="report-nav" ref={navigation} aria-label="Разбор боя">
+        {(Object.keys(tabs) as View[]).map((key) => (
+          <button key={key} aria-pressed={tab === key} onClick={() => show(key)}>
+            {tabs[key]}
           </button>
-        </Notice>
-      )}
-      <section className="card hero-card">
-        <div className="inline spread">
-          <span className="eyebrow">
-            <Activity size={16} /> Урон команды
+        ))}
+        {demo && (
+          <span>
+            Демо-отряд.{' '}
+            <button onClick={heroes} className="link">
+              Загрузить своих героев →
+            </button>
           </span>
-          <div className="inline">
-            <button
-              className="link"
-              title="Скачать отчёт для просмотра без приложения"
-              aria-label="Скачать отчёт HTML"
-              onClick={() => downloadCombat(c, p, r)}
-            >
-              HTML
-            </button>
-            <button
-              className="icon"
-              title="Выгрузить отчёт"
-              aria-label="Выгрузить отчёт"
-              onClick={() => writeFile('railcraft-report', { profile: p, report: r })}
-            >
-              <Download size={17} />
-            </button>
-          </div>
-        </div>
-        <div className="numbers">
-          <div>
-            <div className="total" data-testid="total">
-              {fmt(r.total)}
-            </div>
-            <span className="muted">
-              {p.options.critMode === 'expected'
-                ? 'Ожидаемый урон'
-                : p.options.critMode === 'always'
-                  ? 'Каждый удар критический'
-                  : 'Без случайных критов'}{' '}
-              · {r.reinforcements ? 'лимит ' : ''}
-              {fmt(r.totalAV, 2)} AV
-            </span>
-          </div>
-          <div className="kpis">
-            {r.reinforcements ? (
-              <Kpi title="Побеждено">{r.reinforcements.defeats}</Kpi>
-            ) : (
-              <Kpi title="Урон / AV">{fmt(r.dpav, 1)}</Kpi>
-            )}
-            <Kpi title="Пробития">{r.breaks}</Kpi>
-            <Kpi title={r.spentCycles != null ? 'Циклов ушло' : 'Лимит циклов'}>
-              {r.spentCycles ?? r.cycles.length}
-            </Kpi>
-          </div>
-        </div>
-        {r.dreamWipe != null && <Notice alert>{dreamWarning(r.dreamWipe)}</Notice>}
-        {lethal && (
-          <div data-testid="lethal">
-            <Notice alert>{lethalWarning(c, lethal, r.stoppedAt)}</Notice>
-          </div>
         )}
-        <BattleCurve key={r.reinforcements ? 'kills' : 'damage'} r={r} p={p} c={c} inspect={inspectAttacks} />
+      </nav>
+      <div className="battle-lead" tabIndex={-1} ref={summary}>
+        <CalculationNotice
+          p={p}
+          r={r}
+          current={current}
+          previous={previous}
+          stale={stale}
+          busy={busy}
+          calculate={calculate}
+          undo={undo}
+        />
+        <BattleSummary
+          r={r}
+          c={c}
+          p={p}
+          inactive={busy || stale}
+          compact={analysis}
+          defense={() => show('defense')}
+          inspect={inspectAttacks}
+        />
+        {upgrade && hasPlannedAttacks(upgrade) && (
+          <Notice>
+            Это сохранение использует прежние правила боя. Для противников доступны сценарии атак.{' '}
+            <button className="link" disabled={stale} onClick={() => load({ ...p, enemy: upgrade })}>
+              Включить атаки и пересчитать
+            </button>
+          </Notice>
+        )}
         <Goal r={r} target={p.battle.targetDamage} />
         <AhaSummary r={r} />
-      </section>
-      <section className="card details-card">
-        <nav className="inner-tabs">
-          <button aria-pressed={tab === 'summary'} onClick={() => setTab('summary')}>
-            <BarChart3 />
-            Разбор
+      </div>
+      {tab === 'summary' && (
+        <>
+          <div className="battle-charts">
+            <BattleCurve key={JSON.stringify(p)} r={r} p={p} c={c} />
+            <Contribution r={r} c={c} rotation={() => show('rotation')} />
+          </div>
+          <nav className="battle-next" aria-label="Что дальше">
+            <button
+              className="to-graph"
+              onClick={() => {
+                const el = document.getElementById('battle-plot')
+                el?.focus({ preventScroll: true })
+                el?.scrollIntoView({ block: 'start' })
+              }}
+            >
+              <b>Ход боя</b>
+            </button>
+            <button onClick={() => show('timeline')}>
+              <span className="micro">Дальше</span>
+              <b>Почему так вышло</b>
+              <span>Каждое действие, попадание и источник энергии</span>
+            </button>
+            <button onClick={() => improve(slot)}>
+              <span className="micro">Дальше</span>
+              <b>
+                Что улучшить<em> · {subject}</em>
+              </b>
+              <span>
+                {stale ? 'Подбор для новых условий' : 'Вещь, конус или союзник'} · {subject}
+              </span>
+            </button>
+            <button onClick={save} disabled={stale}>
+              <span className="micro">Дальше</span>
+              <b>Сохранить вариант</b>
+              <span>{stale ? 'Сначала пересчитайте бой' : 'Запомнить отряд и условия для сравнения'}</span>
+            </button>
+          </nav>
+        </>
+      )}
+      <div className="detail-pane">
+        {tab === 'summary' && <Breakdown r={r} c={c} />}
+        {tab === 'timeline' && (
+          <Timeline key={JSON.stringify(p) + jump} r={r} c={c} p={p} incoming={jump > 0 && attacks > 0} />
+        )}
+        {tab === 'rotation' && <Rotation r={r} c={c} />}
+        {tab === 'defense' && (
+          <>
+            <h2>Защита и HP</h2>
+            <Defense r={r} c={c} />
+            {!r.byMember.some((m) => m.received) && <p>Герои не получили урона от противников.</p>}
+            <AttackLedger c={c} rows={r.byMember} />
+          </>
+        )}
+        {(tab === 'summary' || tab === 'defense') && (
+          <AttackComparison key={JSON.stringify(p)} p={p} c={c} r={r} stale={stale} />
+        )}
+        <div hidden={tab !== 'trials'}>
+          <Trials
+            c={c}
+            key={JSON.stringify(p)}
+            p={p}
+            baseline={r.total}
+            renderFight={(fight, close) => <Replay c={c} p={p} fight={fight} close={close} />}
+          />
+        </div>
+      </div>
+      <div className="battle-tools">
+        {attacks > 0 && (
+          <button className="link incoming-jump" onClick={inspectAttacks}>
+            <span>Атаки противников · {attacks}</span>
+            <span>+{fmt(credits, 2)} энергии</span>
+          </button>
+        )}
+        <div className="inline wrap">
+          <span className="micro">{stale ? 'Старый отчёт' : 'Отчёт'}</span>
+          <button
+            className="link"
+            title="Скачать отчёт для просмотра без приложения"
+            aria-label="Скачать отчёт HTML"
+            onClick={() => downloadCombat(c, p, r)}
+          >
+            HTML
           </button>
           <button
-            ref={timeline}
-            aria-pressed={tab === 'timeline'}
-            onClick={() => {
-              setJump(0)
-              setTab('timeline')
-            }}
+            className="link"
+            title="Выгрузить отчёт JSON"
+            aria-label="Выгрузить отчёт JSON"
+            onClick={() => writeFile('railcraft-report', { profile: p, report: r })}
           >
-            <Activity />
-            Хронология
+            JSON
           </button>
-          <button aria-pressed={tab === 'rotation'} onClick={() => setTab('rotation')}>
-            <Gauge />
-            Ротация
-          </button>
-        </nav>
-        <div className="detail-pane">
-          {tab === 'summary' ? (
-            <>
-              <Breakdown r={r} c={c} />
-              <AttackComparison key={JSON.stringify(p)} p={p} c={c} r={r} stale={stale} />
-            </>
-          ) : tab === 'timeline' ? (
-            <Timeline
-              key={JSON.stringify(p) + jump}
-              r={r}
-              c={c}
-              p={p}
-              incoming={jump > 0 && r.timeline.some((e) => e.incoming)}
-            />
-          ) : (
-            <Rotation r={r} c={c} />
-          )}
         </div>
-      </section>
+      </div>
       {mc && (
         <details className="card disclosure">
           <summary>
@@ -1575,18 +1648,11 @@ export function Results({
           </div>
         </details>
       )}
-      <Trials
-        c={c}
-        key={JSON.stringify(p)}
-        p={p}
-        baseline={r.total}
-        renderFight={(fight, close) => <Replay c={c} p={p} fight={fight} close={close} />}
-      />
       <details className="card disclosure" open={r.warnings.length > 0}>
         <summary>
           <span>
             <Info />
-            Допущения модели
+            Допущения модели {r.warnings.length > 0 && ' · ' + r.warnings.length}
           </span>
           <ChevronDown />
         </summary>

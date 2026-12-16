@@ -1,0 +1,655 @@
+/* Keep the selection in sight while scrolling a large character catalog. */
+dialog.wide:has(.hero-draft, .squad-list) {
+  width: min(1230px, calc(100% - 40px));
+  height: min(868px, calc(100dvh - 40px));
+  max-height: none;
+}
+.dialog-body:has(> :is(.hero-draft, .squad-list)) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+.hero-draft {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 318px;
+  --edge: 20px;
+}
+.hero-draft.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.draft-library {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+.draft-head,
+.squad-query {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: var(--edge);
+}
+.picker-search {
+  flex: 1;
+  min-width: 0;
+}
+.draft-head .link {
+  font-size: 13px;
+}
+.draft-toggle {
+  display: none;
+}
+.draft-filters {
+  display: grid;
+  gap: 8px;
+  padding: 0 var(--edge) 14px;
+}
+.draft-filters-row {
+  display: flex;
+  padding-left: 58px;
+  position: relative;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.draft-filters-row .micro {
+  width: 54px;
+  position: absolute;
+  left: 0;
+  top: 7px;
+}
+.draft-filters-row button {
+  gap: 4px;
+  padding: 5px;
+  font-family: var(--condensed);
+  border: 1px solid var(--track);
+  font-size: 12px;
+  font-weight: 600;
+}
+.draft-filters-row button:hover {
+  border-color: var(--line);
+}
+.draft-filters-row button[aria-pressed='true'] {
+  border-color: var(--line);
+  background: var(--signal);
+}
+.draft-grid,
+.squad-choices {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  align-content: start;
+  padding: var(--edge);
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.draft-grid > p,
+.squad-choices > p {
+  grid-column: 1/-1;
+}
+/* The action covers the full card, with a concise accessible name.
+   The rank, path and assigned slot remain separate descriptions. */
+.draft-hero,
+.squad-card,
+.squad-current {
+  position: relative;
+}
+:is(.draft-hero, .squad-card, .squad-current) button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+:is(.draft-hero, .squad-card, .squad-current):has(button:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+:is(.draft-hero, .squad-card, .squad-current) button:focus-visible {
+  outline: none;
+}
+.draft-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 0;
+  border: 1px solid var(--track);
+  background: var(--base);
+  min-width: 0;
+}
+.draft-hero:hover:not(:has(button:disabled)),
+.draft-hero:has(button:focus-visible) {
+  border-color: var(--line);
+}
+.draft-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  background: var(--track);
+}
+.draft-art .avatar {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.draft-art .element,
+.draft-badge,
+.draft-num {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  color: var(--fg);
+  background: var(--base);
+  width: 24px;
+  height: 24px;
+  top: 0;
+  left: 0;
+  font: 600 14px/1 var(--mono);
+}
+.draft-art .element svg {
+  width: 15px;
+  height: 15px;
+}
+.draft-badge,
+.draft-num {
+  background: var(--signal);
+}
+.draft-badge {
+  left: auto;
+  right: 0;
+}
+.draft-rank {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  color: var(--base);
+  background: var(--fg);
+  padding: 3px 5px;
+  font: 500 10px/1.25 var(--mono);
+}
+.draft-name {
+  scroll-margin-block: 130px 30px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 7px 8px 4px;
+  text-align: left;
+  font: 600 15px/1.12 var(--condensed);
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.draft-hero small {
+  padding: 0 8px 8px;
+  font: 500 11px/1.2 var(--sans);
+}
+.draft-hero:has([aria-pressed='true']) {
+  background: var(--signal);
+  border-color: var(--line);
+}
+.draft-hero:has([aria-pressed='true']) small {
+  color: var(--fg);
+}
+.draft-hero.pending {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--base);
+}
+.draft-hero.pending small {
+  color: var(--base);
+}
+.draft-hero:has(button:disabled) .avatar {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.draft-hero:has(button:disabled) .draft-badge {
+  color: var(--base);
+  background: var(--fg);
+}
+.draft-rail {
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: var(--edge);
+  overflow: auto;
+}
+.draft-party-title,
+.draft-hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+.draft-party-title .link {
+  font-size: 13px;
+}
+.draft-hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+.draft-hint button {
+  flex-shrink: 0;
+  min-width: 32px;
+  min-height: 32px;
+}
+.draft-places {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 20px 0 12px;
+}
+.draft-place,
+.draft-vacancy {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  min-height: 90px;
+}
+.draft-place button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  position: relative;
+  min-width: 0;
+  padding: 7px;
+  gap: 12px;
+  text-align: left;
+}
+.draft-place button:last-child {
+  width: 36px;
+  flex-shrink: 0;
+}
+.draft-place button:hover,
+.draft-hint button:hover {
+  background: var(--bg);
+}
+.draft-place button[aria-pressed='true'] {
+  background: var(--signal);
+}
+.draft-place-name {
+  min-width: 0;
+  font: 600 16px/1.15 var(--condensed);
+  overflow-wrap: anywhere;
+}
+.draft-place-name small {
+  margin-top: 4px;
+  font: 500 11px/1.3 var(--mono);
+}
+.draft-place-name .draft-cone {
+  font: 500 12px/1.25 var(--condensed);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.draft-cone > span:last-child {
+  overflow-wrap: anywhere;
+}
+.draft-num {
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+}
+.draft-vacancy {
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  background: var(--hatching);
+  border-style: dashed;
+  padding: 7px;
+}
+.draft-vacancy span:first-child {
+  width: 56px;
+  text-align: center;
+  font: 500 20px/1 var(--mono);
+}
+.draft-commit {
+  display: flex;
+  gap: 8px;
+}
+.draft-commit .primary {
+  flex: 1;
+}
+.draft-commit button {
+  min-height: 46px;
+  padding-inline: 10px;
+}
+.squad-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  background: var(--base);
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 14px;
+}
+.squad-current small {
+  margin-top: 2px;
+}
+.squad-trigger:hover {
+  background: var(--track);
+}
+.squad-trigger span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.squad-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  --edge: 20px;
+}
+.squad-auto {
+  margin: 0 var(--edge) 16px;
+  padding: 8px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.squad-choices {
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr));
+}
+.squad-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  text-align: left;
+  background: var(--base);
+  border: 1px solid var(--track);
+  padding: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.squad-card button {
+  align-items: stretch;
+  flex-direction: column;
+  text-align: left;
+}
+.squad-choices button > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: space-between;
+  font: 600 18px/1.2 var(--condensed);
+}
+.squad-card:hover,
+.squad-auto:hover {
+  border-color: var(--line);
+}
+.squad-card:has(button[aria-pressed='true']),
+.squad-auto[aria-pressed='true'] {
+  border-color: var(--line);
+  background: var(--signal);
+}
+.squad-card:has(button[aria-pressed='true']) small {
+  color: var(--fg);
+}
+.squad-faces {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.squad-faces img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+@media (max-width: 1170px) {
+  .draft-filters-row.by-element button > span:last-child {
+    display: none;
+  }
+  .draft-filters-row.by-element button {
+    min-width: 34px;
+  }
+}
+@media (max-width: 1000px), (max-height: 660px) {
+  .hero-draft {
+    --edge: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .draft-rail {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    border-left: none;
+    border-top: 1px solid var(--line);
+    gap: 16px;
+  }
+  .draft-party {
+    flex: 1;
+  }
+  .draft-places {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 8px 0;
+    gap: 8px;
+  }
+  .draft-place-name,
+  .draft-vacancy span:last-child {
+    display: none;
+  }
+  .draft-place,
+  .draft-vacancy {
+    min-height: 56px;
+  }
+  .draft-vacancy {
+    justify-content: center;
+  }
+  .draft-place button:first-child {
+    justify-content: center;
+    padding: 0;
+  }
+  .draft-place button:last-child {
+    width: 28px;
+  }
+  .draft-place .avatar {
+    width: 50px;
+    height: 50px;
+  }
+  .draft-commit {
+    flex-direction: column-reverse;
+  }
+}
+@media (max-width: 740px), (max-height: 660px) {
+  dialog.wide:has(.hero-draft, .squad-list) {
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+  }
+  .dialog-body:has(> :is(.hero-draft, .squad-list)) > header {
+    padding: 8px 12px;
+  }
+  .dialog-body:has(> :is(.hero-draft, .squad-list)) > header h2 {
+    font-size: 20px;
+  }
+  .hero-draft,
+  .squad-list {
+    --edge: 12px;
+  }
+  .draft-head {
+    gap: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .draft-head .micro {
+    font-size: 10px;
+  }
+  .draft-head .link {
+    font-size: 12px;
+    justify-self: end;
+  }
+  .draft-toggle {
+    display: flex;
+    font-size: 12px;
+    gap: 6px;
+    padding: 4px 8px;
+  }
+  .picker-search input {
+    font-size: 14px;
+  }
+  .draft-library {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .draft-filters {
+    display: none;
+  }
+  .draft-filters.expanded {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    overflow: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  .draft-filters.expanded + .draft-grid {
+    display: none;
+  }
+  .draft-filters-row button {
+    font-size: 14px;
+    min-height: 36px;
+  }
+  .draft-filters-row.by-element button > span:last-child {
+    display: block;
+  }
+  .draft-filters-row {
+    padding-left: 0;
+  }
+  .draft-filters-row .micro {
+    position: static;
+    width: 100%;
+  }
+  .draft-grid {
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+  }
+  .draft-hero small {
+    padding: 0 5px 5px;
+  }
+  .draft-name {
+    font-size: 14px;
+    padding: 5px;
+  }
+  .draft-art .element,
+  .draft-badge {
+    width: 21px;
+    height: 21px;
+  }
+  .draft-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-block: 8px max(8px, env(safe-area-inset-bottom));
+  }
+  .draft-party-title h3 {
+    font-size: 17px;
+  }
+  .draft-places {
+    margin: 6px 0;
+  }
+  .draft-place,
+  .draft-vacancy {
+    position: relative;
+    min-height: 48px;
+  }
+  .draft-place .avatar {
+    width: 46px;
+    height: 46px;
+  }
+  .draft-place button:last-child {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 25px;
+    height: 25px;
+    background: var(--base);
+  }
+  .draft-num {
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+  }
+  .draft-hint {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .draft-commit {
+    flex-direction: row;
+  }
+  .draft-commit button {
+    min-height: 42px;
+  }
+  .squad-query {
+    display: grid;
+    gap: 6px;
+  }
+}
+@media (max-height: 530px) {
+  .draft-rail {
+    max-height: 42dvh;
+  }
+  .draft-head {
+    padding-block: 6px;
+  }
+  .draft-head .micro {
+    display: none;
+  }
+  .draft-head .link {
+    grid-column: 1/-1;
+  }
+}
+
+@media (max-height: 530px) and (min-width: 510px) {
+  .hero-draft:not(.is-single) {
+    grid-template-columns: minmax(0, 1fr) 218px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .draft-rail {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    max-height: none;
+    align-content: space-between;
+  }
+  .draft-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .draft-commit button {
+    padding: 6px;
+    font-size: 13px;
+  }
+}
+
+.draft-source {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+}
+.draft-source button {
+  padding: 8px;
+  min-height: 33px;
+  flex: 1;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.draft-source button:hover {
+  background: var(--track);
+}
+.draft-source button[aria-pressed='true'] {
+  background: var(--signal);
+}
+@media (max-width: 740px), (max-height: 660px) {
+  .draft-source {
+    grid-column: 1 / -1;
+  }
+}

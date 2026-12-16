@@ -122,25 +122,25 @@ export function SpeedPlot({ c, rank, apply }: { c: Catalog; rank: Ranked; apply:
           }}
         >
           {[14, 58, 102, 146].map((h) => (
-            <line key={h} x1={0} y1={h} x2={800} y2={h} stroke="#293645" />
+            <line key={h} x1={0} y1={h} x2={800} y2={h} stroke="var(--track)" />
           ))}
           <line
             x1={0}
             x2={800}
             y1={y(rankingScore(cur))}
             y2={y(rankingScore(cur))}
-            stroke="#ad9cff"
+            stroke="var(--gravel)"
             strokeDasharray="5 4"
           />
           <polyline
             points={points.map((p) => x(p.index) + ',' + y(rankingScore(p))).join(' ')}
-            stroke="#73e1c2"
+            stroke="var(--fg)"
             strokeWidth={2.2}
             fill="none"
             vectorEffect="non-scaling-stroke"
             strokeLinejoin="round"
           />
-          <line x1={x(index)} x2={x(index)} y1={0} y2={160} stroke="#b4c5d1" strokeOpacity=".6" />
+          <line x1={x(index)} x2={x(index)} y1={0} y2={160} stroke="var(--muted)" strokeOpacity=".6" />
         </svg>
         <i style={{ left: x(index) / 8 + '%', top: y(rankingScore(selected)) / 1.6 + '%' }} />
       </div>

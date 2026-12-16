@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from 'react'
-import { ArrowUpRight, ArrowRight, Download, PackageOpen, Upload, ShieldCheck, X } from 'lucide-react'
+import { ArrowRight, Download, PackageOpen, Upload, X } from 'lucide-react'
 import { MAINS } from '../shared/inventory.js'
 import {
   type Member,
@@ -18,12 +18,14 @@ import {
   lethalText,
   dreamWarning,
   writeFile,
-  diff,
   replaceMember,
   request,
   errorText,
 } from './domain'
-import { Avatar, Check, Notice, Segments, guardFields } from './ui'
+import { Avatar, Check, Notice, guardFields } from './ui'
+import { GearMenu, GearHeading, type GearMode } from './gear-menu'
+import { GearRanking, percentChange } from './gear-rating'
+import './gear.css'
 import { farmDefaults, farmVariants, bestBySource, leadingSources } from './farming'
 import { FarmSearch, FarmRewards } from './farm-search'
 import { scanCandidates, defaults, fileEquipment, type Goals, meets } from './scan'
@@ -34,10 +36,10 @@ import { MinimumStats, PanelSummary, ScanFilters } from './scan-filters'
 import { PieceList } from './editor'
 import { SpeedSetup, SpeedPlot, speedVariants } from './speed'
 type Slot = keyof Manual['mainStats']
-function RowNotes({ c, row }: { c: Catalog; row: Row }) {
+function RowNotes({ c, row, showDanger = false }: { c: Catalog; row: Row; showDanger?: boolean }) {
   return (
     <>
-      {row.dreamWipe != null && <small className="bad">{dreamWarning(row.dreamWipe)}</small>}
+      {showDanger && row.dreamWipe != null && <small className="bad">{dreamWarning(row.dreamWipe)}</small>}
       {row.enemyEnergy && (
         <small className="energy-brief">
           Энергия за удары +{fmt(row.enemyEnergy.credited, 2)}
@@ -46,7 +48,7 @@ function RowNotes({ c, row }: { c: Catalog; row: Row }) {
           {row.ults}
         </small>
       )}
-      {row.firstLethal && <small className="bad">{lethalText(c, row.firstLethal)}</small>}
+      {showDanger && row.firstLethal && <small className="bad">{lethalText(c, row.firstLethal)}</small>}
       {row.retarget?.map(({ charId, from, to }) => (
         <small key={charId} className="change">
           Автовыбор · {hero(c, charId).name} меняет цель. {hero(c, from).name} → {hero(c, to).name}
@@ -125,7 +127,7 @@ function Selector({
     return (
       <Notice>
         Для перебора основных характеристик выберите ручную сборку в настройках героя. Для подбора отдельных
-        предметов откройте «Инвентарь».
+        предметов откройте «Из моих вещей».
       </Notice>
     )
   return (
@@ -176,53 +178,44 @@ type Props = {
   importFile: () => void
   apply: (p: Profile) => void
 }
-export function Gear(props: Props) {
-  const [slot, setSlot] = useState(0)
-  const { p, c } = props
+export function Gear({ initialSlot, ...props }: Props & { initialSlot: number }) {
+  const [slot, setSlot] = useState(initialSlot)
+  const [task, setTask] = useState<GearMode>()
+  const { p, inventory } = props
   const i = Math.min(slot, p.team.length - 1)
+  const r = p.team[i].relics
+  const mode = task ?? (inventory ? 'scan' : r && 'mainStats' in r ? 'main' : 'cones')
   return (
-    <div className="stack">
-      <section className="card stack">
-        <div className="section-heading">
-          <h3>Место в отряде</h3>
-          <small>
-            {defeatGoal(p.enemy)
-              ? 'Цель · победить ' + defeatGoal(p.enemy)
-              : p.battle.targetDamage
-                ? 'Цель · время до ' + fmt(p.battle.targetDamage)
-                : 'Цель · урон команды'}
-          </small>
-        </div>
-        <div className="subject">
-          {p.team.map((m, j) => (
-            <button key={m.charId} onClick={() => setSlot(j)} aria-pressed={i === j}>
-              <Avatar id={m.charId} size={32} />
-              {hero(c, m.charId).name}
-            </button>
-          ))}
-        </div>
-      </section>
-      <SearchPanel
-        key={
-          JSON.stringify(p) +
-          '-' +
-          i +
-          '-' +
-          props.inventory?.items.length +
-          '-' +
-          props.inventory?.cones.length
-        }
-        {...props}
-        slot={i}
-      />
-    </div>
+    <SearchPanel
+      key={JSON.stringify(p) + '-' + i}
+      {...props}
+      slot={i}
+      selectSlot={setSlot}
+      mode={mode}
+      setMode={setTask}
+    />
   )
 }
-function SearchPanel({ p, c, saved, inventory, apply, importFile, slot }: Props & { slot: number }) {
+function SearchPanel({
+  p,
+  c,
+  saved,
+  inventory,
+  apply,
+  importFile,
+  slot,
+  selectSlot,
+  mode,
+  setMode,
+}: Props & {
+  slot: number
+  selectSlot: (slot: number) => void
+  mode: GearMode
+  setMode: (value: GearMode) => void
+}) {
   const m = p.team[slot]
-  const [mode, setMode] = useState<
-    'main' | 'sets' | 'cones' | 'scan' | 'weights' | 'speed' | 'lineup' | 'upgrades' | 'farm' | 'party'
-  >(inventory ? 'scan' : m.relics && 'mainStats' in m.relics ? 'main' : 'cones')
+  const [expanded, setExpanded] = useState(true)
+  const [editing, setEditing] = useState(false)
   const [party, configureParty] = useState(() => partyDefaults(p))
   const exchange = useMemo(
     () => (mode === 'party' ? partySearch(c, p, party, inventory) : undefined),
@@ -311,6 +304,7 @@ function SearchPanel({ p, c, saved, inventory, apply, importFile, slot }: Props 
     active.current?.abort()
     active.current = null
     setRank(undefined)
+    setEditing(false)
     setWeights(undefined)
     setScreened(undefined)
     setCompleted(0)
@@ -323,6 +317,7 @@ function SearchPanel({ p, c, saved, inventory, apply, importFile, slot }: Props 
   }
   async function calculate() {
     clear()
+    setExpanded(false)
     const controller = new AbortController()
     active.current = controller
     try {
@@ -400,553 +395,537 @@ function SearchPanel({ p, c, saved, inventory, apply, importFile, slot }: Props 
   const visible = matching.slice(0, pageSize)
   const leaders = matching.filter((row) => row.index !== -1).slice(0, 10)
   if (base && !visible.includes(base)) visible.push(base)
+  const compact = mode === 'cones' && !!rank && !editing
   return (
-    <>
-      <section
-        className="card stack search-panel"
-        onClickCapture={(e) => {
-          if (e.target instanceof Element && e.target.closest('.primary')) guardFields(e)
+    <div className="gear-layout">
+      <GearMenu
+        c={c}
+        p={p}
+        slot={slot}
+        mode={mode}
+        selectSlot={selectSlot}
+        expanded={expanded}
+        setExpanded={setExpanded}
+        selectMode={(v) => {
+          clear()
+          changeGoals({})
+          setMode(v)
         }}
-      >
-        <Segments
-          choices={{
-            main: 'Параметры',
-            sets: 'Комплекты',
-            cones: 'Конусы',
-            scan: 'Инвентарь',
-            party: 'Обмен',
-            farm: 'Где фармить',
-            weights: 'Вес статов',
-            speed: 'График скорости',
-            lineup: 'Союзники',
-            upgrades: 'Улучшения',
-          }}
-          value={mode}
-          onChange={(v) => {
-            clear()
-            changeGoals({})
-            setMode(v)
-          }}
+      />
+      <div className="gear-flow">
+        <GearHeading
+          c={c}
+          p={p}
+          slot={slot}
+          mode={mode}
+          options={coneOptions}
+          edit={compact ? () => setEditing(true) : undefined}
         />
-        {exchange && (
-          <Exchange
-            c={c}
-            p={p}
-            settings={party}
-            change={(v) => {
-              clear()
-              configureParty(v)
+        {!compact && (
+          <section
+            className="stack search-panel"
+            onClickCapture={(e) => {
+              if (e.target instanceof Element && e.target.closest('.primary')) guardFields(e)
             }}
-            search={exchange}
-            inventory={inventory}
-            slot={slot}
-            importFile={importFile}
-          />
-        )}
-        {!exchange && mode !== 'lineup' && Object.keys(m.statOverrides).length > 0 && (
-          <Notice>Ручные значения в характеристиках могут скрыть разницу между вещами.</Notice>
-        )}
-        {mode === 'farm' && (
-          <FarmSearch
-            m={m}
-            c={c}
-            options={farming}
-            onChange={(v) => {
-              clear()
-              setFarming(v)
-            }}
-          />
-        )}
-        {mode === 'lineup' && (
-          <LineupSearch
-            p={p}
-            c={c}
-            slot={slot}
-            options={lineup}
-            variants={variants}
-            onChange={(v) => {
-              clear()
-              filterLineup(v)
-            }}
-          />
-        )}
-        {mode === 'main' && (
-          <Selector
-            m={m}
-            c={c}
-            choices={choices}
-            set={(v) => {
-              clear()
-              setChoices(v)
-            }}
-          />
-        )}
-        {mode === 'speed' && (
-          <SpeedSetup
-            range={range}
-            set={(v) => {
-              clear()
-              setRange(v)
-            }}
-            valid={!!variants.length}
-          />
-        )}
-        {mode === 'sets' && (
-          <SetSearch
-            c={c}
-            m={m}
-            mode={setModeKey}
-            setMode={(v) => {
-              clear()
-              setSetMode(v)
-            }}
-            options={sets}
-            onChange={(v) => {
-              clear()
-              filterSets(v)
-            }}
-          />
-        )}
-        {mode === 'cones' && (
-          <ConeSearch
-            c={c}
-            m={m}
-            available={!!inventory?.cones.length}
-            options={coneOptions}
-            onChange={(v) => {
-              clear()
-              setConeOptions(v)
-            }}
-          />
-        )}
-        {mode === 'upgrades' && (
-          <UpgradeSearch
-            m={m}
-            c={c}
-            range={upgrades}
-            available={!!variants.length}
-            onChange={(v) => {
-              clear()
-              setUpgrades(v)
-            }}
-          />
-        )}
-        {mode === 'weights' && (
-          <p>
-            Добавим по одному среднему усилению реликвии 5★ и заново рассчитаем весь бой. Порядок действий
-            может измениться. Это локальная оценка для текущей сборки.
-          </p>
-        )}
-        {mode === 'scan' &&
-          (!inventory ? (
-            <div className="empty">
-              <PackageOpen />
-              <h3>Реликвии для подбора</h3>
-              <p>
-                Подключите HoYoLAB или загрузите JSON из Fribbels, HSR Scanner или Enka.Network. История и
-                полный инвентарь останутся в браузере.
-              </p>
-              <button className="ghost" onClick={importFile}>
-                <Upload />
-                Импортировать
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="inline spread">
-                <b>
-                  {inventory.hoyo
-                    ? 'HoYoLAB · ' + fmt(inventory.items.length) + ' реликвий'
-                    : 'В инвентаре ' + fmt(inventory.items.length) + ' вещей'}
-                </b>
-                <button className="link" onClick={importFile}>
-                  Заменить
-                </button>
-              </div>
-              {!!file?.retained && (
-                <small>
-                  На совпавших вещах сохранена скорость текущего отряда · {file.retained}. Для смены границы у
-                  всех вещей обновите текущий отряд при импорте.
-                </small>
-              )}
-              {file?.remapped && (
-                <small>
-                  Номера вещей изменились. Совпадающие экземпляры сверены по характеристикам и количеству.
-                </small>
-              )}
-              <details className="expand">
-                <summary>
-                  Экипировка героя из {source} · {own.length}/6
-                </summary>
-                {file?.incompleteCard ? (
-                  <Notice alert>
-                    Сборка неполная. Проверьте карточку через «Заменить». Доступные реликвии можно сравнивать
-                    отдельно.
-                  </Notice>
-                ) : (
-                  <p>
-                    {owned
-                      ? 'Эйдолоны и следы будут взяты из ' + source + '.'
-                      : 'Эйдолоны и следы останутся прежними.'}{' '}
-                    {cone
-                      ? 'Конус · ' + c.lightcones.find((x) => x.id === cone.id)?.name
-                      : 'Подходящего конуса нет, текущий будет снят.'}{' '}
-                    Ручные параметры сбросятся.
-                  </p>
-                )}
-                <PieceList items={own} c={c} />
-                {file?.piecesBusy && (
-                  <Notice alert>
-                    Часть этих реликвий уже носит союзник. Сначала освободите их или подберите замену.
-                  </Notice>
-                )}
-                {file?.coneBusy && (
-                  <Notice alert>Конус из {source} уже носит союзник. Свободной копии нет.</Notice>
-                )}
-                <button className="ghost" disabled={!file?.member} onClick={() => equip(file?.member)}>
-                  Надеть из {source}
-                </button>
-                {file?.withoutCone && (
-                  <button className="ghost" onClick={() => equip(file.withoutCone)}>
-                    Надеть без конуса
-                  </button>
-                )}
-              </details>
-              {scan && (
-                <ScanFilters
-                  scan={scan}
-                  inventory={inventory}
-                  own={own}
-                  c={c}
-                  options={constraints}
-                  bounds={bounds}
-                  onBounds={(v) => {
-                    clear()
-                    setBounds(v)
-                  }}
-                  onChange={(v) => {
-                    clear()
-                    if (v === defaults) setBounds(unrestricted)
-                    configure(v)
-                  }}
-                />
-              )}
-            </>
-          ))}
-        {file &&
-          file.conflicts.length > 0 &&
-          (mode === 'scan' || (mode === 'lineup' && lineup.source === 'inventory')) && (
-            <Notice alert>
-              В этом файле не удалось найти все вещи союзников (
-              {file.conflicts.map((id) => hero(c, id).name).join(', ')}). Загрузите исходный файл или заново
-              соберите отряд в окне импорта.
-            </Notice>
-          )}
-        {variants.length > 1024 && (
-          <Notice alert>
-            Лимит в 1 024 варианта превышен. Уточните фильтры или сравните конусы на уровне 80/80.
-          </Notice>
-        )}
-        {screened && <ScreenResult result={screened} count={variants.length} />}
-        {err && <Notice alert>{err}</Notice>}
-        {progress && mode !== 'weights' && (
-          <progress
-            aria-label="Проверено вариантов"
-            value={constrained && !screened ? undefined : completed}
-            max={Math.max(1, variants.length)}
-          />
-        )}
-        <div className="inline spread wrap">
-          <small role="status">
-            {progress ||
-              (mode === 'weights'
-                ? 'Одно усиление за прогон'
-                : constrained && !screened
-                  ? 'Пороги до отбора'
-                  : 'Вариантов · ' + fmt(variants.length))}
-          </small>
-          {progress ? (
-            <button className="ghost" onClick={clear}>
-              <X />
-              Отмена
-            </button>
-          ) : (
-            <button
-              className="primary"
-              disabled={
-                mode !== 'weights' &&
-                (!allVariants.length || allVariants.length > 1024 || (constrained && impossible(bounds)))
-              }
-              onClick={calculate}
-            >
-              {mode === 'weights'
-                ? 'Рассчитать веса'
-                : mode === 'speed'
-                  ? 'Построить график'
-                  : 'Сравнить варианты'}
-              <ArrowRight />
-            </button>
-          )}
-        </div>
-      </section>
-      {rank && mode === 'speed' && (
-        <SpeedPlot c={c} rank={rank} apply={(i) => apply(replaceMember(p, slot, variants[i].m))} />
-      )}
-      {rank && mode !== 'speed' && (
-        <section className="card stack">
-          <div className="inline spread wrap">
-            <h3>
-              {p.battle.targetDamage || defeatGoal(p.enemy) ? 'Рейтинг по времени' : 'Рейтинг по урону'}
-            </h3>
-            <button
-              className="ghost small"
-              onClick={() =>
-                writeFile('railcraft-' + mode, {
-                  model: c.model,
-                  release: c.release,
-                  profile: p,
-                  mode,
-                  ...(mode === 'farm' ? { farming } : {}),
-                  ...(exchange ? { party, truncated: exchange.truncated } : {}),
-                  slot,
-                  goals,
-                  ...(scan ? { filters: constraints } : {}),
-                  ...(screened
-                    ? {
-                        limits: bounds,
-                        screened: {
-                          checked: screened.checked,
-                          passed: screened.passed,
-                          incomplete: screened.incomplete,
-                          byScore: screened.byScore,
-                        },
-                      }
-                    : {}),
-                  baseline: rank.baseline,
-                  rows: ratingRows(rank.rows, variants, m),
-                })
-              }
-            >
-              <Download />
-              Рейтинг JSON
-            </button>
-          </div>
-          <small>
-            {rank.rows.some((x) => x.firstLethal) &&
-              (p.battle.stopOnLethal
-                ? 'При нехватке HP учтён урон до остановки боя. '
-                : 'После смертельного удара расчёт продолжился с 1 HP. Урон и время после него условны. ')}
-            База · {fmt(base ? rankingScore(base) : rank.baseline)}
-            {defeatGoal(p.enemy) ? ' HP' : ''}.{' '}
-            {p.battle.targetDamage &&
-              'Сначала идут варианты, которые быстрее достигают цели. При равенстве выигрывает больший урон. '}
-            {defeatGoal(p.enemy)
-              ? p.enemy.defeatAll
-                ? 'Сначала по расходу циклов, затем по времени и суммарной потере HP целей. В проценты входят потери при появлении и расход HP боссами. Избыток урона не учитывается.'
-                : 'Сначала по времени до победы, затем по снятым HP. Проценты показывают изменение урона по HP.'
-              : 'Проценты показывают изменение урона за весь бой.'}
-          </small>
-          {risky > 0 && (
-            <div>
-              <Check
-                label="Скрыть замены с нехваткой HP или захватом всего отряда"
-                checked={safeOnly}
-                onChange={(value) => {
-                  setSafeOnly(value)
-                  more(10)
+          >
+            {exchange && (
+              <Exchange
+                c={c}
+                p={p}
+                settings={party}
+                change={(v) => {
+                  clear()
+                  configureParty(v)
                 }}
+                search={exchange}
+                inventory={inventory}
+                slot={slot}
+                importFile={importFile}
               />
-              <small>
-                Таких замен · {fmt(risky)} из {fmt(rank.rows.length - 1)}. Исходная сборка остаётся для
-                сравнения. В JSON сохраняются все варианты.
-              </small>
-            </div>
-          )}
-          <MinimumStats
-            goals={goals}
-            onChange={(v) => {
-              more(10)
-              changeGoals(v)
-            }}
-            count={filtered.length - 1}
-            total={rank.rows.length - 1}
-          />
-          {routes && (
-            <div className="stack">
-              <Check
-                label="Только лучшая замена для каждого места"
-                checked={bySource}
+            )}
+            {!exchange && mode !== 'lineup' && Object.keys(m.statOverrides).length > 0 && (
+              <Notice>Ручные значения в характеристиках могут скрыть разницу между вещами.</Notice>
+            )}
+            {mode === 'farm' && (
+              <FarmSearch
+                m={m}
+                c={c}
+                options={farming}
                 onChange={(v) => {
-                  more(10)
-                  setBySource(v)
+                  clear()
+                  setFarming(v)
                 }}
               />
-              {lead && (
-                <small>
-                  Показано мест добычи · {matching.length - 1}. Выбран лучший вариант по каждой паре наборов
-                  среди прошедших фильтр. Прибавки не суммируются.
-                </small>
-              )}
-              {lead &&
-                lead.count > 0 &&
-                (!lead.improves ? (
-                  <Notice>Ни одна из показанных замен не превзошла исходную сборку.</Notice>
-                ) : (
-                  lead.count > 1 && (
-                    <Notice>
-                      Мест с одинаковым лучшим результатом · {lead.count}. Можно выбрать по второму комплекту
-                      в наградах.
-                    </Notice>
-                  )
-                ))}
-            </div>
-          )}
-          {scan && inventory?.speedBounds && leaders.length > 0 && (
-            <Sensitivity
-              key={matching.map((r) => r.index).join(',')}
-              p={p}
-              c={c}
-              slot={slot}
-              inventory={inventory}
-              limits={bounds}
-              apply={apply}
-              choices={matching.filter((r) => r.index >= 0).map((r) => variants[r.index])}
-            />
-          )}
-          {base && leaders.length > 0 && (
-            <Paired
-              key={leaders.map((r) => r.index).join(',')}
-              profile={p}
-              source="gear"
-              apply={apply}
-              entries={[
-                { name: 'Текущая сборка', team: p.team, baseline: base.total },
-                ...leaders.map((row) => {
-                  const variant = variants[row.index]
-                  return {
-                    name: variant.label,
-                    team: resultAt(row.index).team,
-                    baseline: row.total,
-                  }
-                }),
-              ]}
-            />
-          )}
-          {matching.length === 1 && (
-            <Notice>
-              {safeOnly && risky > 0
-                ? 'С учётом ограничений и выживания замен не осталось. Проверьте условия боя и фильтры.'
-                : 'Ни один вариант не достиг заданных порогов. Смягчите ограничения или расширьте отбор.'}
-            </Notice>
-          )}
-          {visible.map((row) => {
-            const v = variants[row.index]
-            return (
-              <div key={row.index} className="candidate">
-                <div>
-                  {mode === 'lineup' ? (
-                    <b className="inline">
-                      <Avatar id={v?.m.charId || m.charId} size={32} />
-                      {v?.label || hero(c, m.charId).name + ' · исходная сборка'}
+            )}
+            {mode === 'lineup' && (
+              <LineupSearch
+                p={p}
+                c={c}
+                slot={slot}
+                options={lineup}
+                variants={variants}
+                onChange={(v) => {
+                  clear()
+                  filterLineup(v)
+                }}
+              />
+            )}
+            {mode === 'main' && (
+              <Selector
+                m={m}
+                c={c}
+                choices={choices}
+                set={(v) => {
+                  clear()
+                  setChoices(v)
+                }}
+              />
+            )}
+            {mode === 'speed' && (
+              <SpeedSetup
+                range={range}
+                set={(v) => {
+                  clear()
+                  setRange(v)
+                }}
+                valid={!!variants.length}
+              />
+            )}
+            {mode === 'sets' && (
+              <SetSearch
+                c={c}
+                m={m}
+                mode={setModeKey}
+                setMode={(v) => {
+                  clear()
+                  setSetMode(v)
+                }}
+                options={sets}
+                onChange={(v) => {
+                  clear()
+                  filterSets(v)
+                }}
+              />
+            )}
+            {mode === 'cones' && (
+              <ConeSearch
+                c={c}
+                m={m}
+                available={!!inventory?.cones.length}
+                options={coneOptions}
+                onChange={(v) => {
+                  clear()
+                  setConeOptions(v)
+                }}
+              />
+            )}
+            {mode === 'upgrades' && (
+              <UpgradeSearch
+                m={m}
+                c={c}
+                range={upgrades}
+                available={!!variants.length}
+                onChange={(v) => {
+                  clear()
+                  setUpgrades(v)
+                }}
+              />
+            )}
+            {mode === 'weights' && (
+              <p>
+                Добавим по одному среднему усилению реликвии 5★ и заново рассчитаем весь бой. Порядок действий
+                может измениться. Это локальная оценка для текущей сборки.
+              </p>
+            )}
+            {mode === 'scan' &&
+              (!inventory ? (
+                <div className="empty">
+                  <PackageOpen />
+                  <h3>Реликвии для подбора</h3>
+                  <p>
+                    Подключите HoYoLAB или загрузите JSON из Fribbels, HSR Scanner или Enka.Network. История и
+                    полный инвентарь останутся в браузере.
+                  </p>
+                  <button className="ghost" onClick={importFile}>
+                    <Upload />
+                    Импортировать
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="inline spread">
+                    <b>
+                      {inventory.hoyo
+                        ? 'HoYoLAB · ' + fmt(inventory.items.length) + ' реликвий'
+                        : 'В инвентаре ' + fmt(inventory.items.length) + ' вещей'}
                     </b>
-                  ) : (
-                    <b>{v?.label || 'Исходная сборка'}</b>
-                  )}
-                  {row.reachedAt !== undefined && (
-                    <strong data-testid="target-av">{timeLabel(row.reachedAt, row.spentCycles)}</strong>
-                  )}
-                  {row.reinforcements && (
+                    <button className="link" onClick={importFile}>
+                      Заменить
+                    </button>
+                  </div>
+                  {!!file?.retained && (
                     <small>
-                      Побеждено {row.reinforcements.defeats} · полный урон {fmt(row.total)}
+                      На совпавших вещах сохранена скорость текущего отряда · {file.retained}. Для смены
+                      границы у всех вещей обновите текущий отряд при импорте.
                     </small>
                   )}
-                  {v?.note && <small>{v.note}</small>}
-                  {v?.team && <Moves c={c} p={p} team={v.team} />}
-                  {drops[row.index] && <FarmRewards farm={drops[row.index].farm} c={c} />}
-                  {mode === 'upgrades' &&
-                    v &&
-                    row.difference === 0 &&
-                    row.reachedAt === base?.reachedAt &&
-                    row.spentCycles === base?.spentCycles && (
-                      <small>
-                        Урон в этой модели не изменился. Проверьте условия срабатывания и выбранную ротацию.
-                      </small>
-                    )}
-                  {exchange && <small>Показатели героя · {hero(c, m.charId).name}</small>}
-                  <RowNotes c={c} row={row} />
-                  <PanelSummary row={row} />
-                  <small>
-                    {row.rotation} · Пробитий {row.breaks}
-                  </small>
-                  {!exchange &&
-                    v?.m.relics &&
-                    'items' in v.m.relics &&
-                    (mode === 'farm' ? (
-                      <details className="farm-items">
-                        <summary>Все шесть предметов</summary>
-                        <PieceList items={v.m.relics.items} c={c} />
-                      </details>
+                  {file?.remapped && (
+                    <small>
+                      Номера вещей изменились. Совпадающие экземпляры сверены по характеристикам и количеству.
+                    </small>
+                  )}
+                  <details className="expand">
+                    <summary>
+                      Экипировка героя из {source} · {own.length}/6
+                    </summary>
+                    {file?.incompleteCard ? (
+                      <Notice alert>
+                        Сборка неполная. Проверьте карточку через «Заменить». Доступные реликвии можно
+                        сравнивать отдельно.
+                      </Notice>
                     ) : (
-                      <PieceList items={v.m.relics.items} c={c} />
+                      <p>
+                        {owned
+                          ? 'Эйдолоны и следы будут взяты из ' + source + '.'
+                          : 'Эйдолоны и следы останутся прежними.'}{' '}
+                        {cone
+                          ? 'Конус · ' + c.lightcones.find((x) => x.id === cone.id)?.name
+                          : 'Подходящего конуса нет, текущий будет снят.'}{' '}
+                        Ручные параметры сбросятся.
+                      </p>
+                    )}
+                    <PieceList items={own} c={c} />
+                    {file?.piecesBusy && (
+                      <Notice alert>
+                        Часть этих реликвий уже носит союзник. Сначала освободите их или подберите замену.
+                      </Notice>
+                    )}
+                    {file?.coneBusy && (
+                      <Notice alert>Конус из {source} уже носит союзник. Свободной копии нет.</Notice>
+                    )}
+                    <button className="ghost" disabled={!file?.member} onClick={() => equip(file?.member)}>
+                      Надеть из {source}
+                    </button>
+                    {file?.withoutCone && (
+                      <button className="ghost" onClick={() => equip(file.withoutCone)}>
+                        Надеть без конуса
+                      </button>
+                    )}
+                  </details>
+                  {scan && (
+                    <ScanFilters
+                      scan={scan}
+                      inventory={inventory}
+                      own={own}
+                      c={c}
+                      options={constraints}
+                      bounds={bounds}
+                      onBounds={(v) => {
+                        clear()
+                        setBounds(v)
+                      }}
+                      onChange={(v) => {
+                        clear()
+                        if (v === defaults) setBounds(unrestricted)
+                        configure(v)
+                      }}
+                    />
+                  )}
+                </>
+              ))}
+            {file &&
+              file.conflicts.length > 0 &&
+              (mode === 'scan' || (mode === 'lineup' && lineup.source === 'inventory')) && (
+                <Notice alert>
+                  В этом файле не удалось найти все вещи союзников (
+                  {file.conflicts.map((id) => hero(c, id).name).join(', ')}). Загрузите исходный файл или
+                  заново соберите отряд в окне импорта.
+                </Notice>
+              )}
+            {variants.length > 1024 && (
+              <Notice alert>
+                Лимит в 1 024 варианта превышен. Уточните фильтры или сравните конусы на уровне 80/80.
+              </Notice>
+            )}
+            {screened && <ScreenResult result={screened} count={variants.length} />}
+            {err && <Notice alert>{err}</Notice>}
+            {progress && mode !== 'weights' && (
+              <progress
+                aria-label="Проверено вариантов"
+                value={constrained && !screened ? undefined : completed}
+                max={Math.max(1, variants.length)}
+              />
+            )}
+            <div className="inline spread wrap">
+              <small role="status">
+                {progress ||
+                  (mode === 'weights'
+                    ? 'Одно усиление за прогон'
+                    : constrained && !screened
+                      ? 'Пороги до отбора'
+                      : 'Вариантов · ' + fmt(variants.length))}
+              </small>
+              {progress ? (
+                <button className="ghost" onClick={clear}>
+                  <X />
+                  Отмена
+                </button>
+              ) : (
+                <button
+                  className="primary"
+                  disabled={
+                    mode !== 'weights' &&
+                    (!allVariants.length || allVariants.length > 1024 || (constrained && impossible(bounds)))
+                  }
+                  onClick={calculate}
+                >
+                  {mode === 'weights'
+                    ? 'Рассчитать веса'
+                    : mode === 'speed'
+                      ? 'Построить график'
+                      : 'Сравнить варианты'}
+                  <ArrowRight />
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+        {rank && mode === 'speed' && (
+          <SpeedPlot c={c} rank={rank} apply={(i) => apply(replaceMember(p, slot, variants[i].m))} />
+        )}
+        {rank && mode !== 'speed' && (
+          <section className="gear-results">
+            {matching.length === 1 && (
+              <Notice>
+                {safeOnly && risky > 0
+                  ? 'С учётом ограничений и выживания замен не осталось. Проверьте условия боя и фильтры.'
+                  : 'Ни один вариант не достиг заданных порогов. Смягчите ограничения или расширьте отбор.'}
+              </Notice>
+            )}
+            {base && (
+              <GearRanking
+                c={c}
+                p={p}
+                slot={slot}
+                mode={mode}
+                base={base}
+                rows={visible}
+                variants={variants}
+                profileAt={resultAt}
+                apply={apply}
+                more={matching.length > pageSize ? () => more(pageSize + 20) : undefined}
+                details={(row, v) => (
+                  <>
+                    {mode === 'lineup' && <Avatar id={v?.m.charId || m.charId} size={32} />}
+                    {v?.note && <small>{v.note}</small>}
+                    {v?.team && <Moves c={c} p={p} team={v.team} />}
+                    {drops[row.index] && <FarmRewards farm={drops[row.index].farm} c={c} />}
+                    {mode === 'upgrades' &&
+                      v &&
+                      row.difference === 0 &&
+                      row.reachedAt === base?.reachedAt &&
+                      row.spentCycles === base?.spentCycles && (
+                        <small>
+                          Урон в этой модели не изменился. Проверьте условия срабатывания и выбранную ротацию.
+                        </small>
+                      )}
+                    {exchange && <small>Показатели героя · {hero(c, m.charId).name}</small>}
+                    <RowNotes c={c} row={row} />
+                    <PanelSummary row={row} />
+                    <small>
+                      {row.rotation} · Пробитий {row.breaks}
+                    </small>
+                    {mode !== 'cones' &&
+                      !exchange &&
+                      v?.m.relics &&
+                      'items' in v.m.relics &&
+                      (mode === 'farm' ? (
+                        <details className="farm-items">
+                          <summary>Все шесть предметов</summary>
+                          <PieceList items={v.m.relics.items} c={c} />
+                        </details>
+                      ) : (
+                        <PieceList items={v.m.relics.items} c={c} />
+                      ))}
+                  </>
+                )}
+              />
+            )}
+            <div className="stack gear-filters">
+              <div className="inline spread wrap">
+                <h3>
+                  {p.battle.targetDamage || defeatGoal(p.enemy) ? 'Рейтинг по времени' : 'Рейтинг по урону'}
+                </h3>
+                <button
+                  className="ghost small"
+                  onClick={() =>
+                    writeFile('railcraft-' + mode, {
+                      model: c.model,
+                      release: c.release,
+                      profile: p,
+                      mode,
+                      ...(mode === 'farm' ? { farming } : {}),
+                      ...(exchange ? { party, truncated: exchange.truncated } : {}),
+                      slot,
+                      goals,
+                      ...(scan ? { filters: constraints } : {}),
+                      ...(screened
+                        ? {
+                            limits: bounds,
+                            screened: {
+                              checked: screened.checked,
+                              passed: screened.passed,
+                              incomplete: screened.incomplete,
+                              byScore: screened.byScore,
+                            },
+                          }
+                        : {}),
+                      baseline: rank.baseline,
+                      rows: ratingRows(rank.rows, variants, m),
+                    })
+                  }
+                >
+                  <Download />
+                  Рейтинг JSON
+                </button>
+              </div>
+              <small>
+                {rank.rows.some((x) => x.firstLethal) &&
+                  (p.battle.stopOnLethal
+                    ? 'При нехватке HP учтён урон до остановки боя. '
+                    : 'После смертельного удара расчёт продолжился с 1 HP. Урон и время после него условны. ')}
+                База · {fmt(base ? rankingScore(base) : rank.baseline)}
+                {defeatGoal(p.enemy) ? ' HP' : ''}.{' '}
+                {p.battle.targetDamage &&
+                  'Сначала идут варианты, которые быстрее достигают цели. При равенстве выигрывает больший урон. '}
+                {defeatGoal(p.enemy)
+                  ? p.enemy.defeatAll
+                    ? 'Сначала по расходу циклов, затем по времени и суммарной потере HP целей. В проценты входят потери при появлении и расход HP боссами. Избыток урона не учитывается.'
+                    : 'Сначала по времени до победы, затем по снятым HP. Проценты показывают изменение урона по HP.'
+                  : 'Проценты показывают изменение урона за весь бой.'}
+              </small>
+              {risky > 0 && (
+                <div>
+                  <Check
+                    label="Скрыть замены с нехваткой HP или захватом всего отряда"
+                    checked={safeOnly}
+                    onChange={(value) => {
+                      setSafeOnly(value)
+                      more(10)
+                    }}
+                  />
+                  <small>
+                    Таких замен · {fmt(risky)} из {fmt(rank.rows.length - 1)}. Исходная сборка остаётся для
+                    сравнения. В JSON сохраняются все варианты.
+                  </small>
+                </div>
+              )}
+              <MinimumStats
+                goals={goals}
+                onChange={(v) => {
+                  more(10)
+                  changeGoals(v)
+                }}
+                count={filtered.length - 1}
+                total={rank.rows.length - 1}
+              />
+              {routes && (
+                <div className="stack">
+                  <Check
+                    label="Только лучшая замена для каждого места"
+                    checked={bySource}
+                    onChange={(v) => {
+                      more(10)
+                      setBySource(v)
+                    }}
+                  />
+                  {lead && (
+                    <small>
+                      Показано мест добычи · {matching.length - 1}. Выбран лучший вариант по каждой паре
+                      наборов среди прошедших фильтр. Прибавки не суммируются.
+                    </small>
+                  )}
+                  {lead &&
+                    lead.count > 0 &&
+                    (!lead.improves ? (
+                      <Notice>Ни одна из показанных замен не превзошла исходную сборку.</Notice>
+                    ) : (
+                      lead.count > 1 && (
+                        <Notice>
+                          Мест с одинаковым лучшим результатом · {lead.count}. Можно выбрать по второму
+                          комплекту в наградах.
+                        </Notice>
+                      )
                     ))}
                 </div>
-                <div className="num">
-                  <b>
-                    {fmt(rankingScore(row))}
-                    {row.reinforcements ? ' HP' : ''}
-                  </b>
-                  <small className={row.difference >= 0 ? 'good' : 'bad'}>{diff(row.delta)}</small>
-                </div>
-                {v ? (
-                  <button className="ghost" onClick={() => apply(resultAt(row.index))}>
-                    Применить
-                  </button>
-                ) : (
-                  <ShieldCheck />
-                )}
-              </div>
-            )
-          })}
-          {matching.length > pageSize && (
-            <button className="link" onClick={() => more(pageSize + 20)}>
-              Показать ещё
-              <ArrowUpRight />
-            </button>
-          )}
-        </section>
-      )}
-      {weights && (
-        <section className="card stack">
-          <h3>Прирост от усиления</h3>
-          <div className="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Характеристика</th>
-                  <th>Добавлено</th>
-                  <th>{defeatGoal(p.enemy) ? 'Снято HP' : 'Урон'}</th>
-                  <th>Прирост</th>
-                  {(p.battle.targetDamage || defeatGoal(p.enemy)) && <th>Время до цели</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {weights.rows.map((row) => (
-                  <tr key={row.stat}>
-                    <td>
-                      {stats[row.stat]}
-                      <RowNotes c={c} row={row} />
-                    </td>
-                    <td>{statValue(row.stat, row.value)}</td>
-                    <td>{fmt(rankingScore(row))}</td>
-                    <td className={row.difference < 0 ? 'bad' : 'good'}>{diff(row.delta)}</td>
-                    {row.reachedAt !== undefined && <td>{timeLabel(row.reachedAt, row.spentCycles)}</td>}
+              )}
+              {scan && inventory?.speedBounds && leaders.length > 0 && (
+                <Sensitivity
+                  key={matching.map((r) => r.index).join(',')}
+                  p={p}
+                  c={c}
+                  slot={slot}
+                  inventory={inventory}
+                  limits={bounds}
+                  apply={apply}
+                  choices={matching.filter((r) => r.index >= 0).map((r) => variants[r.index])}
+                />
+              )}
+              {base && leaders.length > 0 && (
+                <Paired
+                  key={leaders.map((r) => r.index).join(',')}
+                  profile={p}
+                  source="gear"
+                  apply={apply}
+                  entries={[
+                    { name: 'Текущая сборка', team: p.team, baseline: base.total },
+                    ...leaders.map((row) => {
+                      const variant = variants[row.index]
+                      return {
+                        name: variant.label,
+                        team: resultAt(row.index).team,
+                        baseline: row.total,
+                      }
+                    }),
+                  ]}
+                />
+              )}
+            </div>
+          </section>
+        )}
+        {weights && (
+          <section className="card stack">
+            <h3>Прирост от усиления</h3>
+            <div className="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Характеристика</th>
+                    <th>Добавлено</th>
+                    <th>{defeatGoal(p.enemy) ? 'Снято HP' : 'Урон'}</th>
+                    <th>Прирост</th>
+                    {(p.battle.targetDamage || defeatGoal(p.enemy)) && <th>Время до цели</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-    </>
+                </thead>
+                <tbody>
+                  {weights.rows.map((row) => (
+                    <tr key={row.stat}>
+                      <td>
+                        {stats[row.stat]}
+                        <RowNotes c={c} row={row} showDanger />
+                      </td>
+                      <td>{statValue(row.stat, row.value)}</td>
+                      <td>{fmt(rankingScore(row))}</td>
+                      <td>{percentChange(row.delta)}</td>
+                      {row.reachedAt !== undefined && <td>{timeLabel(row.reachedAt, row.spentCycles)}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
   )
 }

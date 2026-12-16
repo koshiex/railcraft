@@ -14,7 +14,7 @@ import {
 type Props = {
   profile: Profile
   entries: Challenger[]
-  source: 'gear' | 'saved'
+  source: 'gear' | 'saved' | 'picked'
   apply: (p: Profile) => void
 }
 
@@ -177,6 +177,26 @@ export function Paired({ profile, entries, source, apply }: Props) {
     }
   }
   if (maximum < 1) return null
+  if (source === 'picked') {
+    return (
+      <div className="stack picked-series">
+        {progress === undefined ? (
+          <button className="link" onClick={run}>
+            Проверить серией из {iterations} боёв
+          </button>
+        ) : (
+          <div className="inline wrap">
+            <button className="ghost" onClick={clear}>
+              Отмена
+            </button>
+            <small role="status">Сравниваем с текущей сборкой · готово {progress} из 2</small>
+          </div>
+        )}
+        {error && <Notice alert>{error}</Notice>}
+        {rows && <Ranking rows={rows} apply={apply} />}
+      </div>
+    )
+  }
   return (
     <details
       className="expand"

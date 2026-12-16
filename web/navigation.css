@@ -1,0 +1,443 @@
+.top {
+  background: var(--fg);
+  color: var(--base);
+}
+.navline {
+  min-height: 56px;
+  display: flex;
+  align-items: stretch;
+  padding: 0 32px;
+}
+.brand {
+  margin-right: 32px;
+  font: 700 20px/1 var(--condensed);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.current-stop,
+.mobile-export,
+.brief-fight {
+  display: none;
+}
+.mainnav {
+  display: flex;
+}
+.mainnav button {
+  padding: 0 16px;
+  border-bottom: 4px solid transparent;
+  color: #c9c9c2;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.mainnav button span,
+.current-stop,
+.nav-context {
+  color: #a8a8a0;
+  font: 400 12px/1.4 var(--mono);
+}
+.mainnav button:hover,
+.mainnav button[aria-current] {
+  color: var(--base);
+}
+.mainnav button[aria-current] {
+  border-color: var(--signal);
+}
+.top button:focus-visible {
+  outline-color: var(--signal);
+  outline-offset: -3px;
+}
+.tools {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-left: auto;
+  padding-left: 20px;
+  min-width: 0;
+}
+.tools button {
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 40px;
+}
+.nav-context {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ticket {
+  display: flex;
+  border: 1.5px solid var(--line);
+  background: var(--base);
+  margin-top: 24px;
+}
+.ticket > * {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 10px 16px;
+  min-width: 0;
+  gap: 2px;
+  text-align: left;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ticket .micro {
+  font-weight: 400;
+  line-height: 1.5;
+}
+@media (min-width: 1151px) {
+  .ticket > .ticket-limit,
+  .ticket > .ticket-result {
+    box-sizing: content-box;
+  }
+}
+.ticket > :not(:last-child) {
+  border-right: 1.5px solid var(--line);
+}
+.ticket > button:hover {
+  background: var(--track);
+}
+.ticket-team {
+  flex: 1.4 1 240px;
+}
+.ticket-fight {
+  flex: 1.3 1 220px;
+}
+.ticket > .ticket-limit {
+  flex: 1 1 220px;
+  min-width: 220px;
+}
+.ticket-goal {
+  flex: 0.9 1 160px;
+}
+.ticket-result {
+  flex: 0.8 1 150px;
+}
+.ticket-result.current {
+  background: var(--signal);
+}
+.ticket-result.pending {
+  background: var(--track);
+}
+.ticket-result.obsolete {
+  background: repeating-linear-gradient(135deg, white 0 8px, #dcdcd5 8px 16px);
+}
+.ticket-result .micro {
+  color: var(--fg);
+}
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-family: var(--mono);
+}
+.counter button {
+  height: 32px;
+  width: 32px;
+  font: 400 18px/1 var(--sans);
+  border: 1.5px solid var(--line);
+}
+.counter button:disabled {
+  color: var(--gravel);
+  border-color: var(--gravel);
+}
+.counter button:hover:not(:disabled) {
+  background: var(--fg);
+  color: var(--base);
+}
+.counter span {
+  min-width: 76px;
+  text-align: center;
+}
+.counter small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.config-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.configuration {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 3px solid var(--line);
+}
+.configuration.editing {
+  margin: 20px 0;
+  padding: 0 0 24px;
+  border-top: none;
+  border-bottom: 3px solid var(--line);
+}
+.config-head .link {
+  margin-right: auto;
+}
+.configuration .setup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.configuration .setup .card {
+  padding: 16px 0 0;
+  scroll-margin-block-start: 96px;
+}
+.configuration .setup .card:focus-visible {
+  outline-offset: 6px;
+}
+.variants {
+  margin-top: 36px;
+}
+.variants h1 {
+  margin-bottom: 28px;
+}
+.variants .section-heading,
+.variants .candidate {
+  flex-wrap: wrap;
+}
+.variants .section-heading h3 {
+  font-size: 24px;
+}
+.variants .stack .card:nth-child(2) {
+  background: var(--signal);
+  padding-inline: 18px;
+}
+.foot {
+  border-top: 1.5px solid var(--line);
+  margin-top: 48px;
+}
+@media (max-width: 1150px) {
+  .mainnav button {
+    padding: 0 10px;
+  }
+  .brand {
+    margin-right: 14px;
+  }
+  .ticket > * {
+    padding-inline: 12px;
+  }
+  .ticket > .ticket-limit {
+    min-width: 236px;
+  }
+  .counter {
+    gap: 7px;
+  }
+  .counter small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 1000px) {
+  .container,
+  .navline {
+    padding-inline: 20px;
+  }
+  .nav-context {
+    display: none;
+  }
+  .mainnav button {
+    padding: 0 8px;
+    font-size: 14px;
+  }
+  .ticket {
+    display: grid;
+    grid-template-columns: 1fr 1fr 144px;
+  }
+  .ticket > .ticket-team,
+  .ticket > .ticket-fight {
+    grid-column: span 1;
+    border-bottom: 1px solid var(--line);
+  }
+  .ticket > .ticket-result {
+    grid-area: 1 / 3 / 3;
+    justify-content: center;
+  }
+}
+@media (max-width: 850px) {
+  :root {
+    --bar: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
+  html {
+    scroll-padding-bottom: calc(var(--bar) + 16px);
+  }
+  body {
+    padding-bottom: var(--bar);
+  }
+  .navline {
+    align-items: center;
+    min-height: 52px;
+    padding-inline: 16px;
+  }
+  .container {
+    padding-inline: 16px;
+  }
+  .brand {
+    font-size: 18px;
+    margin-right: 10px;
+    height: 44px;
+  }
+  .current-stop {
+    display: block;
+  }
+  .tools {
+    gap: 0;
+    padding-left: 8px;
+  }
+  .tools button {
+    min-height: 44px;
+  }
+  .tools .export-action {
+    display: none;
+  }
+  .mobile-export {
+    display: inline-flex;
+  }
+  .mainnav {
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    padding: 0 4px env(safe-area-inset-bottom, 0px);
+    background: var(--fg);
+    min-height: var(--bar);
+  }
+  .mainnav button {
+    flex: 1;
+    border-top: 3px solid transparent;
+    border-bottom: none;
+    font-size: 12px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 0 6px;
+  }
+  .mainnav button span {
+    font-size: 11px;
+  }
+  .ticket {
+    margin-top: 16px;
+    grid-template-columns: 1fr 1fr 114px;
+  }
+  .counter button {
+    width: 44px;
+    height: 44px;
+  }
+  .ticket > .ticket-limit {
+    min-width: auto;
+  }
+  .counter {
+    display: grid;
+    grid-template-columns: 44px auto 44px;
+    grid-template-rows: auto auto;
+    gap: 0 8px;
+  }
+  .counter button {
+    grid-row: span 2;
+  }
+  .counter small {
+    grid-area: 2/2;
+    text-align: center;
+  }
+  .counter span {
+    align-self: end;
+  }
+  .counter small {
+    align-self: start;
+  }
+}
+@media (max-width: 680px) {
+  .ticket {
+    display: block;
+    margin: 0 -16px;
+    border: 0;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .ticket > :not(:last-child) {
+    border-right: 0;
+  }
+  .ticket > .ticket-limit {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+  }
+  .ticket > .ticket-team {
+    width: 100%;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brief-fight {
+    display: block;
+    color: var(--soft);
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .ticket .ticket-fight,
+  .ticket .ticket-goal {
+    display: none;
+  }
+  .ticket .ticket-result {
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row;
+    padding: 6px 16px;
+    font-size: 14px;
+  }
+  .sim .ticket .ticket-result.obsolete,
+  .sim .ticket .ticket-result.pending {
+    display: none;
+  }
+  .configuration {
+    margin-top: 32px;
+  }
+  .configuration .setup {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .config-head .inline {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    width: 100%;
+  }
+  .config-head .primary {
+    grid-column: 1/-1;
+  }
+  .config-head button {
+    min-height: 44px;
+  }
+  .foot {
+    margin-top: 32px;
+  }
+  .foot button {
+    min-height: 44px;
+  }
+  .variants {
+    margin-top: 24px;
+  }
+}
+@media (max-width: 365px) {
+  .mainnav button {
+    font-size: 11px;
+  }
+  .brand {
+    font-size: 16px;
+    margin-right: 6px;
+  }
+  .current-stop {
+    font-size: 11px;
+  }
+  .counter {
+    gap: 0 4px;
+  }
+  .ticket > .ticket-limit {
+    padding-inline: 12px;
+  }
+  .config-head .ghost {
+    padding-inline: 6px;
+  }
+}

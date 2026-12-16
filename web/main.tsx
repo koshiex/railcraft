@@ -1,20 +1,11 @@
 import { Activity as KeepState, lazy, Suspense, useRef, useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import {
-  Activity,
-  ArrowLeftRight,
-  Bookmark,
-  Castle,
-  CircleHelp,
-  Download,
-  Play,
-  SlidersHorizontal,
-  Upload,
-  X,
-} from 'lucide-react'
-import '@fontsource-variable/manrope'
-import '@fontsource-variable/jetbrains-mono'
+import { X } from 'lucide-react'
+import { Header, Ticket, type Tab } from './navigation'
+import { cycleText, objectiveTitle } from './labels'
+import './fonts.css'
 import './style.css'
+import './navigation.css'
 import { validateProfile } from '../shared/schema.js'
 import {
   type Catalog,
@@ -26,9 +17,11 @@ import {
   request,
   writeFile,
   errorText,
+  hero,
 } from './domain'
 import { Setup } from './editor'
 import { Results } from './results'
+import type { BattleSnapshot } from './battle-summary'
 import { Compare, Save, Importer, Help } from './library'
 import { Notice } from './ui'
 
@@ -60,13 +53,12 @@ const loading = (
 )
 
 type Data = { catalog: Catalog; presets: Preset[] }
-const sections = [
-  ['sim', 'Симуляция', Activity],
-  ['gear', 'Подбор', SlidersHorizontal],
-  ['compare', 'Сравнение', ArrowLeftRight],
-  ['floor', 'Зал', Castle],
-] as const
-type Tab = (typeof sections)[number][0]
+
+function onlyDurationChanged(previous: Profile, next: Profile) {
+  if (previous.battle.cycles === next.battle.cycles) return false
+  const adjusted = { ...previous, battle: { ...previous.battle, cycles: next.battle.cycles } }
+  return JSON.stringify(adjusted) === JSON.stringify(next)
+}
 const recentKey = 'railcraft.profile.v1',
   savedKey = 'railcraft.saved.v1'
 function readProfile(c: Catalog, fallback: Profile) {
@@ -99,15 +91,24 @@ function App({ catalog: c, presets }: Data) {
   const [p, setP] = useState<Profile>(() => readProfile(c, presets[0].profile))
   const [history, setHistory] = useState<Stored[]>(() => readSaved(c))
   const [inventory, setInventory] = useState<Inventory>()
+  const [findTeams, setFindTeams] = useState(false)
+  const [floorNumber, selectFloor] = useState(12)
   const [inventoryRevision, bumpInventory] = useState(0)
-  const [result, setResult] = useState<{ p: Profile; r: Report }>()
+  const [result, setResult] = useState<BattleSnapshot & { previous?: BattleSnapshot }>()
+  const [editing, setEditing] = useState<'team' | 'fight' | null>(null)
+  const [gearSlot, setGearSlot] = useState(0)
+  const [fight, setFight] = useState(false)
+  const returnTo = useRef<Tab>('sim')
   const [error, setError] = useState('')
   const [message, notify] = useState('')
   const [running, setRunning] = useState(false)
   const active = useRef<AbortController | null>(null)
   const close = () => setModal(null)
-  function go(t: Tab) {
+  function go(t: Tab, slot = 0) {
+    setEditing(null)
+    if (t === 'gear') setGearSlot(slot)
     if (t === 'floor') enableFloor(true)
+    if (t === 'heroes' && tab !== 'heroes') returnTo.current = tab
     setTab(t)
     setError('')
     window.scrollTo(0, 0)
@@ -120,7 +121,13 @@ function App({ catalog: c, presets }: Data) {
     setError('')
     try {
       const r = await request<Report>('simulate', { profile }, controller.signal)
-      if (active.current === controller) setResult({ p: profile, r })
+      if (active.current === controller) {
+        setResult((last) => ({
+          p: profile,
+          r,
+          previous: last && onlyDurationChanged(last.p, profile) ? { p: last.p, r: last.r } : undefined,
+        }))
+      }
     } catch (e) {
       if (!controller.signal.aborted) setError(errorText(e))
     } finally {
@@ -159,92 +166,108 @@ function App({ catalog: c, presets }: Data) {
   }
   function save(name: string) {
     if (persist([{ name, id: crypto.randomUUID(), date: Date.now(), profile: p }, ...history]))
-      notify('Сборка «' + name + '» доступна на вкладке «Сравнение».')
+      notify('Сборка «' + name + '» доступна в разделе «Варианты».')
     close()
   }
   const refreshing = !!result && running && tab === 'sim'
   const stale = !!result && JSON.stringify(p) !== JSON.stringify(result.p)
-  return (
-    <>
-      <div className="top">
-        <div className="container navline">
-          <a className="brand" href="/" aria-label="Railcraft">
-            <img src="/mark.svg" width={37} alt="" />
-            Railcraft
-          </a>
-          <nav className="mainnav">
-            {sections.map(([id, label, Icon]) => (
-              <button key={id} aria-pressed={tab === id} onClick={() => go(id)}>
-                <Icon />
-                {label}
-              </button>
-            ))}
-          </nav>
-          <div className="inline tools">
-            <button className="ghost" onClick={() => setModal('import')}>
-              <Upload />
-              Импорт
-            </button>
-            <button
-              className="icon"
-              aria-label="Экспорт профиля"
-              title="Экспорт профиля"
-              onClick={() => writeFile('railcraft-profile', p)}
-            >
-              <Download />
-            </button>
-            <button className="icon" aria-label="Справка" title="Справка" onClick={() => setModal('help')}>
-              <CircleHelp />
-            </button>
-          </div>
+  const selected = JSON.stringify(p.team)
+  const team = presets.find((item) => JSON.stringify(item.profile.team) === selected)
+  const name = team?.name ?? p.team.map((m) => hero(c, m.charId).name).join(', ')
+  const context =
+    tab === 'floor'
+      ? 'Воспоминания хаоса · «Эхо тьмы» ' + c.release
+      : tab === 'heroes'
+        ? 'В бою сейчас · ' + name
+        : tab === 'gear'
+          ? [
+              name,
+              p.enemy.name.split(',')[0],
+              cycleText(p.battle.cycles),
+              objectiveTitle(p).toLowerCase(),
+            ].join(' · ')
+          : ''
+  const openSave = () => setModal('save')
+  const openHelp = () => setModal('help')
+  const openImport = () => setModal('import')
+  const download = () => writeFile('railcraft-profile', p)
+  const forget = () => {
+    setInventory(undefined)
+    bumpInventory((v) => v + 1)
+  }
+  function chooseFloor(inv: Inventory) {
+    setInventory(inv)
+    bumpInventory((v) => v + 1)
+    setFindTeams(true)
+    close()
+    go('floor')
+  }
+  function scan(inv: Inventory) {
+    setInventory(inv)
+    bumpInventory((v) => v + 1)
+    if (tab !== 'floor') go('gear')
+  }
+  function edit(where: 'team' | 'fight' | 'goal') {
+    if (where === 'goal') return setFight(true)
+    setEditing(where)
+    requestAnimationFrame(() => {
+      const target = document.getElementById('setup-' + where)
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'nearest' })
+    })
+  }
+  function backToReport() {
+    setEditing(null)
+    window.scrollTo(0, 0)
+    document.querySelector<HTMLButtonElement>('.ticket-' + editing)?.focus({ preventScroll: true })
+  }
+  function recalculate() {
+    go('sim')
+    void simulate(p)
+  }
+  function undoDuration() {
+    if (!result?.previous || running || stale) return
+    setP(result.previous.p)
+    setResult(result.previous)
+    go('sim')
+  }
+  const settings = (
+    <section className={editing ? 'configuration editing' : 'configuration'} aria-label="Настройки">
+      <div className="config-head">
+        <h2>Настройки отряда и боя</h2>
+        {editing && (
+          <button className="link" onClick={backToReport}>
+            К результату
+          </button>
+        )}
+        <div className="inline wrap">
+          <button className="ghost" onClick={openImport}>
+            Импорт
+          </button>
+          <button className="ghost" onClick={openSave} disabled={running}>
+            Сохранить сборку
+          </button>
+          <button className="primary" onClick={recalculate} disabled={running}>
+            {running ? 'Расчёт…' : 'Рассчитать'}
+          </button>
         </div>
       </div>
+      <Setup
+        inventory={inventory}
+        p={p}
+        c={c}
+        presets={presets}
+        update={setP}
+        load={load}
+        fight={fight}
+        setFight={setFight}
+      />
+    </section>
+  )
+  return (
+    <>
+      <Header tab={tab} c={c} go={go} context={context} help={openHelp} download={download} />
       <main className="container">
-        {opened && (
-          <KeepState mode={tab === 'floor' ? 'visible' : 'hidden'}>
-            <Suspense fallback={loading}>
-              <FloorBoard
-                key={inventoryRevision}
-                c={c}
-                p={p}
-                inventory={inventory}
-                presets={presets}
-                saved={history}
-                load={load}
-                openFile={() => setModal('import')}
-              />
-            </Suspense>
-          </KeepState>
-        )}
-        {tab !== 'floor' && (
-          <div className="heading">
-            <div>
-              <span className="eyebrow micro">Honkai: Star Rail</span>
-              <h1>
-                {tab === 'sim' ? 'Симуляция отряда' : tab === 'gear' ? 'Подбор сборки' : 'Сравнение сборок'}
-              </h1>
-            </div>
-            <div className="inline">
-              <button className="ghost" onClick={() => setModal('save')} aria-label="Сохранить сборку">
-                <Bookmark />
-                Сохранить сборку
-              </button>
-              <button
-                className="primary"
-                disabled={running}
-                onClick={() => {
-                  go('sim')
-                  void simulate(p)
-                  if (matchMedia('(max-width:780px)').matches)
-                    requestAnimationFrame(() => document.querySelector('.content')?.scrollIntoView())
-                }}
-              >
-                <Play fill="currentColor" />
-                {running ? 'Расчёт…' : 'Рассчитать'}
-              </button>
-            </div>
-          </div>
-        )}
         {error && <Notice alert>{error}</Notice>}
         {message && (
           <div role="status" className="flash inline spread">
@@ -254,9 +277,56 @@ function App({ catalog: c, presets }: Data) {
             </button>
           </div>
         )}
-        {tab !== 'floor' && (
+        {opened && (
+          <KeepState mode={tab === 'floor' ? 'visible' : 'hidden'}>
+            <Suspense fallback={loading}>
+              <FloorBoard
+                floorNumber={floorNumber}
+                selectFloor={selectFloor}
+                findTeams={findTeams}
+                setFindTeams={setFindTeams}
+                key={inventoryRevision}
+                c={c}
+                p={p}
+                inventory={inventory}
+                presets={presets}
+                saved={history}
+                load={load}
+                openFile={openImport}
+              />
+            </Suspense>
+          </KeepState>
+        )}
+        {tab === 'heroes' && (
+          <Importer
+            page
+            c={c}
+            p={p}
+            current={inventory}
+            floor={false}
+            saveCurrent={openSave}
+            forget={forget}
+            load={load}
+            scan={scan}
+            chooseFloor={chooseFloor}
+            close={() => go(returnTo.current)}
+          />
+        )}
+        {tab !== 'floor' && tab !== 'heroes' && (
           <div className={'workspace ' + tab}>
-            <Setup p={p} c={c} presets={presets} update={setP} load={load} />
+            {tab !== 'gear' && (
+              <Ticket
+                c={c}
+                p={p}
+                demo={!!team}
+                running={running}
+                stale={stale}
+                report={result?.r}
+                update={setP}
+                edit={edit}
+              />
+            )}
+            {editing && settings}
             <div className="content" aria-busy={refreshing} inert={refreshing}>
               {tab === 'sim' &&
                 (result ? (
@@ -265,8 +335,17 @@ function App({ catalog: c, presets }: Data) {
                     c={c}
                     p={result.p}
                     load={load}
-                    stale={stale && !running}
-                    help={() => setModal('help')}
+                    stale={stale}
+                    busy={running}
+                    current={p}
+                    previous={result.previous}
+                    undo={undoDuration}
+                    calculate={recalculate}
+                    demo={!!team}
+                    improve={(slot) => go('gear', slot)}
+                    heroes={() => go('heroes')}
+                    save={openSave}
+                    help={openHelp}
                   />
                 ) : (
                   <section className="card empty">{running ? 'Расчёт…' : 'Нет результата'}</section>
@@ -274,32 +353,40 @@ function App({ catalog: c, presets }: Data) {
               {tab === 'gear' && (
                 <Suspense fallback={loading}>
                   <Gear
+                    initialSlot={gearSlot}
                     key={inventoryRevision}
                     p={p}
                     c={c}
                     saved={history}
                     inventory={inventory}
                     apply={load}
-                    importFile={() => setModal('import')}
+                    importFile={openImport}
                   />
                 </Suspense>
               )}
               {tab === 'compare' && (
-                <Compare
-                  p={p}
-                  c={c}
-                  saved={history}
-                  load={load}
-                  save={() => setModal('save')}
-                  remove={(id) => persist(history.filter((x) => x.id !== id))}
-                />
+                <div className="variants">
+                  <h1>Варианты</h1>
+                  <Compare
+                    p={p}
+                    c={c}
+                    saved={history}
+                    load={load}
+                    save={openSave}
+                    remove={(id) => persist(history.filter((x) => x.id !== id))}
+                  />
+                </div>
               )}
             </div>
+            {!editing && settings}
           </div>
         )}
         <div className="foot">
           <span>Railcraft · сверка с HSR {c.release} · неофициальная модель</span>
-          <button className="link" onClick={() => setModal('help')}>
+          <button className="link mobile-export" onClick={download}>
+            Выгрузить профиль
+          </button>
+          <button className="link" onClick={openHelp}>
             Методика и ограничения
           </button>
         </div>
@@ -311,17 +398,11 @@ function App({ catalog: c, presets }: Data) {
           c={c}
           p={p}
           current={inventory}
-          forget={() => {
-            setInventory(undefined)
-            bumpInventory((v) => v + 1)
-          }}
+          forget={forget}
           floor={tab === 'floor'}
           load={load}
-          scan={(inv) => {
-            setInventory(inv)
-            bumpInventory((v) => v + 1)
-            if (tab !== 'floor') go('gear')
-          }}
+          scan={scan}
+          chooseFloor={chooseFloor}
           close={close}
         />
       )}

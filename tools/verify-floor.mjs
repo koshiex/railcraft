@@ -49,7 +49,7 @@ function verifyCounts(sample) {
   const a = sample.left.series,
     b = sample.right.series
   assert.equal(a.seed + 1, b.seed)
-  const unsafe = new Set([...a.lethal, ...b.lethal])
+  const unsafe = new Set([...a.lethal, ...b.lethal, ...(a.dreamWipe ?? []), ...(b.dreamWipe ?? [])])
   const times = []
   for (let i = 0; i < a.iterations; i++) {
     if (unsafe.has(i) || a.reachedAt[i] == null || b.reachedAt[i] == null) continue

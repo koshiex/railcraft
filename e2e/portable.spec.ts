@@ -2,6 +2,7 @@ import { test, expect, type Page, type Browser, type TestInfo } from '@playwrigh
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { withNode, withWave } from '../shared/hall.js'
+import { pickPreset } from './floor-pick'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const display = (n: number) => n.toLocaleString('ru-RU', { useGrouping: 'always', maximumFractionDigits: 0 })
@@ -118,7 +119,7 @@ test('portable comparison keeps custom titles as text, references only like-for-
   await button(page, 'Сохранить сборку').click()
   await page.getByLabel('Название сборки').fill(title)
   await button(page, 'Сохранить').click()
-  await button(page, 'Сравнение').click()
+  await button(page, 'Варианты').click()
   await page.getByLabel('Порог урона команды').fill('1')
   const name = 'Скачать сравнение HTML'
   await offline(page, browser, info, name, async (file) => {
@@ -189,14 +190,14 @@ test('a lethal hit remains visible in a portable report, timed rankings and repe
   await expect(page.getByText('Цель без нехватки HP · 0 из 64')).toBeVisible()
   await b('Сохранить сборку').click()
   await b('Сохранить').click()
-  await b('Сравнение').click()
+  await b('Варианты').click()
   await expect(page.locator('small.bad').filter({ hasText: 'Не хватило HP' })).toHaveCount(2)
   await page.getByText('Сравнить в серии боёв').click()
   await page.getByLabel('Боёв на сборку').selectOption('64')
   await b('Сравнить в серии').click()
   const ranking = page.getByRole('region', { name: 'Результаты серий' })
   await expect(ranking.getByText(/Цель без нехватки HP · 0 из 64/)).toHaveCount(2)
-  await b('Подбор').click()
+  await b('Улучшить').click()
   await b('Сравнить варианты').click()
   await expect(page.locator('.candidate').first()).toContainText('Не хватило HP')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
@@ -208,10 +209,9 @@ test('Titanic Corpus, Glory, the party refund and the split attack survive offli
 }, info) => {
   await boot(page)
   const b = (name: string) => button(page, name)
-  const field = (name: string) => page.getByRole('combobox', { name, exact: true })
-  await b('Зал').click()
-  await field('Отряд на узел 1').selectOption('preset5')
-  await field('Отряд на узел 2').selectOption('preset15')
+  await b('Этаж').click()
+  await pickPreset(page, 1, 'preset5')
+  await pickPreset(page, 2, 'preset15')
   await b('Сравнить пары').click()
   const sent = page.waitForResponse((r) => r.url().endsWith('/api/simulate'))
   await b('Открыть узел 2').click()
@@ -219,7 +219,7 @@ test('Titanic Corpus, Glory, the party refund and the split attack survive offli
   const crack = report.timeline.find((e: { titanEnergy?: unknown }) => e.titanEnergy)
   expect(crack.titanEnergy.length).toBeGreaterThan(0)
   expect(report.timeline.some((e: { glory?: number }) => e.glory === 2)).toBe(true)
-  await b('Хронология').click()
+  await b('Журнал').click()
   const show = async (text: string) => {
     const head = page.locator('summary.event').filter({ hasText: text }).first()
     await head.click()
@@ -261,7 +261,7 @@ test('The carrier replaces, marks and absorbs copies, including offline at phone
   })
   const r = await (await sent).json()
   expect(r.timeline.find((e: { hearse?: unknown }) => e.hearse).hearse.absorbed).toHaveLength(4)
-  await button(page, 'Хронология').click()
+  await button(page, 'Журнал').click()
   const open = async (title: string) => {
     const head = page.locator('summary.event').filter({ hasText: title }).first()
     await head.click({ timeout: 4000 })

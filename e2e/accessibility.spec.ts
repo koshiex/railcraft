@@ -23,9 +23,12 @@ test('axe AA scan of results, mobile editor and gear', async ({ page }) => {
   await page.keyboard.press('Escape')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Настроить Зеле' }).click()
+  const editor = page.getByRole('dialog', { name: 'Настройка героя' })
+  await expect(editor.getByRole('button', { name: 'Готово', exact: true })).toBeVisible()
   await audit(page)
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Подбор', exact: true }).click()
+  await expect(editor).toHaveCount(0)
+  await page.getByRole('button', { name: 'Улучшить', exact: true }).click()
   await audit(page)
 })
 

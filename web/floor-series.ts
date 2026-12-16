@@ -6,7 +6,8 @@ import type { Profile } from './domain'
 type Side = RankedPair['left']
 
 export function summarizeNode(s: Series) {
-  const unsafe = new Set(s.lethal)
+  const captured = new Set(s.dreamWipe)
+  const unsafe = new Set([...(s.lethal ?? []), ...captured])
   const cycles = s.spentCycles!
   const late = (x: number | null, i: number) => x == null && !unsafe.has(i)
   const timeouts = cycles.filter(late).length
@@ -15,6 +16,8 @@ export function summarizeNode(s: Series) {
     series: s,
     seed: s.seed,
     unsafe,
+    captured,
+    firstCapture: s.dreamWipe?.length ? Math.min(...s.dreamWipe) + 1 : null,
     cycles,
     timeouts,
     firstTimeout: first >= 0 ? first + 1 : null,
@@ -29,14 +32,18 @@ type NodeSample = ReturnType<typeof summarizeNode>
 export function summarizePair(left: NodeSample, right: NodeSample) {
   let success = 0,
     unsafe = 0,
+    captured = 0,
+    firstSuccess: number | null = null,
     fast = 0,
     sum = 0
   const iterations = left.cycles.length
   for (let i = 0; i < iterations; i++) {
     const a = left.cycles[i],
       b = right.cycles[i]
+    if (left.captured.has(i) || right.captured.has(i)) captured++
     if (left.unsafe.has(i) || right.unsafe.has(i)) unsafe++
     else if (a != null && b != null) {
+      firstSuccess ??= i + 1
       success++
       sum += a + b
       if (a + b <= 10) fast++
@@ -48,6 +55,8 @@ export function summarizePair(left: NodeSample, right: NodeSample) {
     iterations,
     success,
     unsafe,
+    captured,
+    firstSuccess,
     fast,
     incomplete: iterations - success - unsafe,
     meanCycles: success ? sum / success : null,
@@ -57,6 +66,17 @@ export type Repeats = ReturnType<typeof summarizePair>
 export function compareRepeats(a: Repeats, b: Repeats) {
   return b.success - a.success || b.fast - a.fast || (a.meanCycles ?? 0) - (b.meanCycles ?? 0)
 }
+
+export function orderWithSamples(rows: RankedPair[], samples: Map<RankedPair, Repeats>) {
+  return rows.toSorted((a, b) => {
+    const left = samples.get(a),
+      right = samples.get(b)
+    if (!left || !right) return Number(!!right) - Number(!!left)
+    return compareRepeats(left, right)
+  })
+}
+
+export const repeatDefaults = { seed: 73101, iterations: 32 }
 
 export function seriesJobs(rows: RankedPair[]) {
   const unique = new Map<number, Side>()
@@ -88,7 +108,13 @@ function checkSeries(s: Series, job: Side, { seed, iterations }: Settings) {
     }) ||
     hits !== Array.isArray(s.lethal) ||
     s.lethal?.some((i) => !Number.isInteger(i) || i < 0 || i >= iterations) ||
-    new Set(s.lethal).size !== (s.lethal?.length ?? 0)
+    new Set(s.lethal).size !== (s.lethal?.length ?? 0) ||
+    (s.dreamWipe !== undefined &&
+      (!Array.isArray(s.dreamWipe) ||
+        s.dreamWipe.some(
+          (i) => !Number.isInteger(i) || i < 0 || i >= iterations || s.spentCycles![i] !== null,
+        ) ||
+        new Set(s.dreamWipe).size !== s.dreamWipe.length))
   ) {
     throw new Error('Изменились условия расчёта. Обновите рейтинг пар и повторите серию.')
   }

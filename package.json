@@ -31,12 +31,11 @@
     "verify:relics": "node tools/verify-relics.mjs",
     "verify:trials": "node tools/verify-trials.mjs",
     "verify:opponents": "node tools/verify-opponents.mjs",
+    "verify:account": "node tools/verify-account.mjs",
     "verify:floor": "node tools/verify-floor.mjs",
     "verify:roster": "node tools/verify-roster.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource-variable/manrope": "^5.3.2",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

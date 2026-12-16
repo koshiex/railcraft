@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { pickPreset } from './editor-pick'
 
 test('old JSON opts into real turns, credits on the curve lead to incoming observations', async ({
   page,
@@ -63,7 +64,7 @@ test('old JSON opts into real turns, credits on the curve lead to incoming obser
   await who.selectOption('1102')
   await shortcut.click()
   await expect(who).toHaveValue('incoming')
-  await b('Хронология').click()
+  await b('Журнал').click()
   await expect(who).toHaveValue('')
   await page.reload()
   await expect(banner).toHaveCount(0)
@@ -77,7 +78,7 @@ test('a phone opens the exact attempts behind the energy range and first ultimat
   await page.goto('/')
   await expect(page.getByTestId('total')).toHaveText(/\d+/)
   const ready = page.waitForResponse((r) => r.url().endsWith('/simulate'))
-  await page.getByLabel('Пример отряда').selectOption('3')
+  await pickPreset(page, 'Периодический урон')
   await ready
   await page.getByText('Серия боёв', { exact: true }).click()
   await page.getByLabel('Начальное число', { exact: true }).fill('1198')
@@ -172,7 +173,7 @@ test('choosing a move set preserves edited stats until the full enemy is applied
   const start = report.timeline.find((e: { duel?: { kind: string } }) => e.duel?.kind === 'start')
   expect(start.av).toBeCloseTo((2 * 10000) / 174.24, 2)
   expect(start.duel.limit).toBeCloseTo(0.3 * 492862, 2)
-  await b('Хронология').click()
+  await b('Журнал').click()
   await page.getByLabel('Фильтр героя').selectOption('incoming')
   const details = page
     .locator('details')
@@ -215,7 +216,7 @@ test('gear results explain incoming energy and hide unsafe candidates without su
   })
   const original = await (await pending).json()
   expect(original.firstLethal.charId).toBe('1102')
-  await b('Подбор').click()
+  await b('Улучшить').click()
   const choose = (row: string, name: string) =>
     page.locator('.choice-row').filter({ hasText: row }).getByRole('button', { name, exact: true }).click()
   await choose('Тело', 'Крит. урон')
@@ -314,7 +315,7 @@ test('automatic, passive and control fights preserve individual settings on a ph
     new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(active.total),
   )
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
-  await b('Хронология').click()
+  await b('Журнал').click()
   const hit = active.timeline.find((e: { incoming?: unknown }) => e.incoming)
   const taken = hit.incoming.reduce(
     (sum: number, h: { damage: { taken: number } }) => sum + h.damage.taken,

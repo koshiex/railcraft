@@ -203,5 +203,5 @@ export function parseShowcase(input, catalog) {
         '.',
     )
   for (const [reason, n] of rejected) result.warnings.push(reason + ' · ' + n)
-  return { ...result, items, skipped: total - items.length }
+  return { ...result, origin: /** @type {const} */ ('enka'), items, skipped: total - items.length }
 }

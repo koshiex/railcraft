@@ -31,7 +31,7 @@ export function UpgradeSearch({ m, c, range, available, onChange }: UpgradeProps
       )}
       {!available && (
         <Notice>
-          Все доступные уровни уже открыты. Можно проверить другой световой конус во вкладке «Конусы».
+          Все доступные уровни уже открыты. Можно проверить другой конус в разделе «Световой конус».
         </Notice>
       )}
       <small>
@@ -61,7 +61,7 @@ export function SetSearch({ m, c, mode, setMode, options, onChange }: SetProps) 
     return (
       <Notice>
         Для проверки бонусов выберите ручную сборку в настройках героя. Подбор реальных предметов доступен на
-        вкладке «Инвентарь».
+        вкладке «Из моих вещей».
       </Notice>
     )
   const all = setChoices(c)

@@ -118,7 +118,7 @@ export function projectSpeed(inventory, model) {
 }
 
 /** @param {unknown} input @param {InventoryCatalog} catalog
- * @returns {{ items: Item[], characters: ScannedCharacter[], cones: ScannedCone[], skipped:number, warnings:string[],speedBounds?:SpeedBounds,origin?:"fribbels"|"hoyolab",hoyo?:import("./hoyolab.js").HoyoImport,configuredCones?:Record<string,{id:string,superimposition:number}>,audit?:Record<string,number>,dropped?:Record<string,number> }}
+ * @returns {{ items: Item[], characters: ScannedCharacter[], cones: ScannedCone[], skipped:number, warnings:string[],speedBounds?:SpeedBounds,origin?:"fribbels"|"hoyolab"|"enka",hoyo?:import("./hoyolab.js").HoyoImport,configuredCones?:Record<string,{id:string,superimposition:number}>,audit?:Record<string,number>,dropped?:Record<string,number> }}
  */
 export function parseInventory(input, catalog) {
   let file = input
@@ -238,9 +238,9 @@ export function parseInventory(input, catalog) {
       c.ambiguous = true
     }
     warnings.push(
-      'У одного персонажа указано несколько конусов. Только с разрешением на заимствование доступны ' +
+      'У одного персонажа указано несколько конусов. С неясным владельцем · ' +
         ambiguous.length +
-        ' конусов.',
+        '. Подбор по аккаунту и редактор героя пропускают их. Проверьте владельцев в выгрузке.',
     )
   }
   let wrongPath = 0

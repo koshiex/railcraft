@@ -1,7 +1,7 @@
 import { invasionHP } from '../shared/formation.js'
-import { rankText } from '../shared/affinitive.js'
-import { Settings2, ChevronDown } from 'lucide-react'
-import { identity } from '../shared/schema.js'
+import { useState } from 'react'
+import { Settings2, ChevronDown, ChevronRight, LayoutGrid, UsersRound } from 'lucide-react'
+import { HeroPicker, SquadList } from './hero-picker'
 import { fmt, hero, levels, type Catalog, type Member, type Stage } from './domain'
 import { Avatar, Element, Check } from './ui'
 import { HallLineup } from './hall'
@@ -79,11 +79,20 @@ export function SideSelector({
   focus: number[]
   waves: Stage[]
 }) {
+  const [dialog, show] = useState<'squads' | 'heroes'>()
   const single = pick.key !== 'auto' ? selected[0] : undefined
+  const label = pick.key === 'custom' ? 'Свой отряд' : (single?.name ?? 'Автоподбор · ' + teams.length)
+  function commit(next: Choice) {
+    change(next)
+    show(undefined)
+  }
   return (
     <section className="card stack floor-choice">
       <div className="inline wrap spread">
-        <h3>Узел {half}</h3>
+        <h3>
+          Узел {half}
+          {pick.key === 'custom' && <small> · {pick.ids.filter(Boolean).length}/4</small>}
+        </h3>
         <small>
           {fmt(
             waves
@@ -93,56 +102,50 @@ export function SideSelector({
           HP
         </small>
       </div>
-      <label className="field">
-        Отряд на узел {half}
-        <select
-          aria-label={'Отряд на узел ' + half}
-          value={pick.key}
-          onChange={(e) => change({ ...pick, key: e.target.value })}
-        >
-          <option value="auto">Подобрать · {teams.length} отр.</option>
-          <option value="custom">Собрать вручную</option>
-          {teams.map((t) => (
-            <option key={t.key} value={t.key}>
-              {t.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      {pick.key === 'custom' ? (
-        <div className="manual-party">
-          {[0, 1, 2, 3].map((i) => {
-            const current = pick.ids[i]
-            return (
-              <label key={i} className="inline">
-                {current ? <Avatar id={current} size={32} /> : <span>{i + 1}</span>}
-                <select
-                  aria-label={'Герой ' + (i + 1) + ' · узел ' + half}
-                  value={current ?? ''}
-                  onChange={(e) => {
-                    const ids = pick.ids.slice()
-                    ids[i] = e.target.value
-                    change({ ...pick, ids })
-                  }}
-                >
-                  <option value="">Свободное место</option>
-                  {pool.map((m) => (
-                    <option
-                      key={m.charId}
-                      value={m.charId}
-                      disabled={pick.ids.some(
-                        (id, j) => j !== i && id && identity(id) === identity(m.charId),
-                      )}
-                    >
-                      {hero(c, m.charId).name} · {rankText(m)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )
-          })}
-        </div>
-      ) : single ? (
+      <button
+        type="button"
+        className="squad-trigger"
+        aria-label={'Отряд на узел ' + half + ' · ' + label}
+        aria-haspopup="dialog"
+        data-current={pick.key}
+        onClick={() => show('squads')}
+      >
+        <LayoutGrid />
+        <span>{label}</span>
+        <ChevronRight />
+      </button>
+      <button
+        type="button"
+        className="ghost"
+        aria-label={'Выбрать героев на узел ' + half}
+        aria-haspopup="dialog"
+        onClick={() => show('heroes')}
+        disabled={!pool.length}
+      >
+        <UsersRound /> Выбрать героев
+      </button>
+      {dialog === 'squads' && (
+        <SquadList
+          auto
+          c={c}
+          teams={teams}
+          title={'Отряд на узел ' + half}
+          current={pick.key}
+          close={() => show(undefined)}
+          choose={(key) => commit({ ...pick, key })}
+        />
+      )}
+      {dialog === 'heroes' && (
+        <HeroPicker
+          c={c}
+          title={'Герои на узел ' + half}
+          pool={pool}
+          initial={pick.ids.flatMap((id) => pool.filter((m) => m.charId === id))}
+          close={() => show(undefined)}
+          apply={(team) => commit({ key: 'custom', ids: team.map((m) => m.charId) })}
+        />
+      )}
+      {single ? (
         <div className="floor-mini-party">
           {single.team.map((m) => (
             <div key={m.charId}>
@@ -152,31 +155,111 @@ export function SideSelector({
           ))}
         </div>
       ) : null}
-      <div className="floor-focus">
-        {waves.map((w, i) => {
-          const { foe, phases } = w.positions[focus[i]]
-          return (
-            <div key={w.key} className="floor-focus-wave">
-              <span>
-                Волна {i + 1} · {w.positions.length} цел. {phases > 1 ? ' · ' + phases + ' полосы HP' : ''}
-              </span>
-              <div className="inline wrap spread">
-                <b>{foe.name}</b>
-                <span className="inline">
-                  {foe.weak.map((v) => (
-                    <Element key={v} id={v} size={16} />
-                  ))}
-                </span>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-      <FormationBrief waves={waves} />
+      <FloorWaves waves={waves} focus={focus} />
     </section>
   )
 }
+export function FloorTicket({
+  c,
+  settings: s,
+  file,
+  ready,
+  picks,
+  search,
+  demo,
+  busy,
+  hasResults,
+  editing,
+  toggle,
+  update,
+}: {
+  c: Catalog
+  settings: Settings
+  file?: Inventory
+  ready: number
+  picks: Choice[]
+  search?: string
+  demo?: boolean
+  busy: boolean
+  hasResults: boolean
+  editing: boolean
+  toggle: () => void
+  update: (s: Settings) => void
+}) {
+  const teams = search
+    ? search
+    : picks.every((pick) => pick.key === 'auto')
+      ? 'Подбираются автоматически'
+      : picks
+          .map(
+            (pick, i) =>
+              'Узел ' +
+              (i + 1) +
+              ' · ' +
+              (pick.key === 'auto'
+                ? 'авто'
+                : pick.key === 'custom'
+                  ? pick.ids.filter(Boolean).length + '/4'
+                  : 'из списка'),
+          )
+          .join(', ')
+  const conditions = [
+    s.attacks ? 'Атаки врагов' : 'Без атак врагов',
+    s.attacks && s.stopOnLethal && 'остановка при нехватке HP',
+    s.echo ? 'эхо тьмы' : 'без эха',
+    s.techniques && 'техники',
+    file?.speedBounds &&
+      'скорость по ' + (file.speedBounds.model === 'low' ? 'нижней' : 'верхней') + ' границе',
+  ].filter(Boolean)
+  return (
+    <div className="floor-ticket">
+      <label>
+        <span className="micro">Этаж</span>
+        <select
+          aria-label="Этаж"
+          value={s.floor}
+          disabled={busy}
+          onChange={(e) => {
+            const floor = +e.target.value
+            update({ ...s, floor, focus: floorSettings(floor, c.stages).focus })
+          }}
+        >
+          {levels(1, 12).map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div>
+        <span className="micro">Герои</span>
+        {file
+          ? (demo ? 'Пример' : file.hoyo ? 'HoYoLAB' : file.configuredCones ? 'Fribbels' : 'Из файла') +
+            ' · ' +
+            ready +
+            ' из ' +
+            file.characters.length +
+            (search ? ' для подбора' : ' готовы')
+          : 'Сборки без привязки к аккаунту'}
+      </div>
+      <div className="floor-assignments">
+        <span className="micro">Команды</span>
+        {teams}
+      </div>
+      <div className="floor-conditions">
+        <span className="micro">Условия</span>
+        {conditions.join(', ')}
+      </div>
+      {hasResults && (
+        <button type="button" aria-expanded={editing} aria-controls="floor-settings" onClick={toggle}>
+          {editing ? 'Скрыть настройки' : 'Изменить'}
+        </button>
+      )}
+    </div>
+  )
+}
 export function FloorOptions({
+  strict = false,
   c,
   settings: s,
   update,
@@ -185,31 +268,16 @@ export function FloorOptions({
   c: Catalog
   settings: Settings
   update: (s: Settings) => void
+  strict?: boolean
   file?: Inventory
 }) {
   const stages = floorStages(s.floor, c.stages)
   const owned = file?.characters.some((m) => m.charId === '1511')
-  const cone = file?.cones.find((l) => l.owner === '1511') ?? file?.configuredCones?.['1511']
+  const cone =
+    file?.cones.find((l) => l.owner === '1511') ?? (strict ? undefined : file?.configuredCones?.['1511'])
   return (
     <>
       <div className="fields three floor-select">
-        <label className="field">
-          Этаж
-          <select
-            aria-label="Этаж"
-            value={s.floor}
-            onChange={(e) => {
-              const floor = +e.target.value
-              update({ ...s, floor, focus: floorSettings(floor, c.stages).focus })
-            }}
-          >
-            {levels(1, 12).map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
         <label className="field">
           Лимит интервалов
           <select
@@ -253,6 +321,7 @@ export function FloorOptions({
         {s.attacks && (
           <Check
             label="Лунный кокон вне отряда с Касторией"
+            disabled={strict && !file?.characters.some((t) => t.charId === '1407')}
             checked={!!s.castorice}
             onChange={(castorice) => update({ ...s, castorice })}
           />
@@ -308,6 +377,34 @@ export function FloorOptions({
           </div>
         </div>
       </details>
+    </>
+  )
+}
+
+export function FloorWaves({ waves, focus }: { waves: Stage[]; focus: number[] }) {
+  return (
+    <>
+      <div className="floor-focus">
+        {waves.map((w, i) => {
+          const { foe, phases } = w.positions[focus[i]]
+          return (
+            <div key={w.key} className="floor-focus-wave">
+              <span>
+                Волна {i + 1} · {w.positions.length} цел. {phases > 1 ? ' · ' + phases + ' полосы HP' : ''}
+              </span>
+              <div className="inline wrap spread">
+                <b>{foe.name}</b>
+                <span className="inline">
+                  {foe.weak.map((v) => (
+                    <Element key={v} id={v} size={16} />
+                  ))}
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <FormationBrief waves={waves} />
     </>
   )
 }

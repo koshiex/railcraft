@@ -702,7 +702,7 @@ export type Row = {
 export type Ranked = { baseline: number; rows: (Row & { index: number })[] }
 export type Weights = { baseline: number; rows: (Row & { stat: string; value: number })[] }
 export type Stored = Preset & { id: string; date: number }
-export const teamColors = ['#73e1c2', '#ab9afe', '#7faaff', '#efad79']
+export const teamColors = ['var(--fg)', 'var(--muted)', 'var(--gravel)', 'var(--soft)']
 export const elements: Record<ElementKey, string> = {
   Physical: 'Физический',
   Fire: 'Огненный',
@@ -924,6 +924,9 @@ export function replaceMember(p: Profile, i: number, m?: Member): Profile {
       ? [...p.team, m]
       : p.team.with(i, m)
     : p.team.filter((_, index) => i !== index)
+  return withTeam(p, team)
+}
+export function withTeam(p: Profile, team: Member[]): Profile {
   return {
     ...p,
     team: team.map((t) =>

@@ -282,3 +282,12 @@ test('12.2 floor option switches off Nikador damage without changing copies or t
   assert.ok(legacy.timeline.every((x) => !x.incoming))
   assert.ok(run(right).timeline.some((e) => e.nikador === 14))
 })
+
+test('all four captured is a loss, even without a lethal hit, and counted only once per side', () => {
+  const ok = { spentCycles: 1, reachedAt: 155, progress: 1 }
+  const late = { spentCycles: null, reachedAt: null, progress: 0.7 }
+  const caught = { ...late, progress: 0.99, dreamWipe: 0 }
+  assert.equal(combined(caught, ok).unsafe, 1)
+  assert.equal(combined(caught, { ...caught, firstLethal: { charId: '1102' } }).unsafe, 2)
+  assert.ok(comparePairs(combined(late, ok), combined(caught, ok)) < 0)
+})

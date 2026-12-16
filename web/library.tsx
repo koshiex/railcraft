@@ -9,6 +9,8 @@ import { parseShowcase } from '../shared/showcase.js'
 import { isHoYoLab } from '../shared/hoyolab/snapshot.js'
 import { parseHoYoLab } from '../shared/hoyolab.js'
 import { openPanelConnection, type Invitation } from './hoyo-connection'
+import { ImportReview } from './import-review'
+import { tryPiece } from './import-outfit'
 import { HoyoPreview, HoyoSource, HeroSearch, matchesHero } from './hoyo-import'
 import {
   type Catalog,
@@ -115,11 +117,16 @@ export function Importer({
   c,
   load,
   scan,
+  chooseFloor,
   close,
   current,
   forget,
   floor = false,
+  page = false,
+  saveCurrent,
 }: {
+  page?: boolean
+  saveCurrent?: () => void
   floor?: boolean
   p: Profile
   current?: Inventory
@@ -127,6 +134,7 @@ export function Importer({
   c: Catalog
   load: (p: Profile) => void
   scan: (inv: Inventory) => void
+  chooseFloor: (inv: Inventory) => void
   close: () => void
 }) {
   const [err, setErr] = useState('')
@@ -139,6 +147,10 @@ export function Importer({
   const [query, filter] = useState('')
   const active = useRef<AbortController | null>(null)
   const [inventory, setInventory] = useState<Inventory | undefined>(current)
+  const [choosing, showSources] = useState(false)
+  const [source, setSource] = useState('Загруженный список')
+  const [filename, setFilename] = useState('')
+  const [fitting, assign] = useState<Record<string, string>>({})
   const [rating, setRating] = useState<SavedRating>()
   const [row, setRow] = useState(0)
   const [picked, select] = useState<string[]>([])
@@ -159,20 +171,26 @@ export function Importer({
     invite(undefined)
     return ++inputSequence.current
   }
-  function resetInput() {
+  function beginInput() {
     const seq = cancelInput()
     setErr('')
     setCacheTime(0)
     setRating(undefined)
     setRow(0)
+    if (!page) clearPreview()
+    return seq
+  }
+  function clearPreview() {
     setInventory(undefined)
     filter('')
     select([])
-    return seq
+    assign({})
   }
-  function previewHoyo(value: unknown) {
-    const loaded = parseHoYoLab(value, c)
-    setInventory(loaded)
+  function preview(inv: Inventory, label: string, file = '') {
+    setInventory(inv)
+    setSource(label)
+    setFilename(file)
+    showSources(false)
     expand(false)
     setUid('')
     setErr('')
@@ -180,6 +198,13 @@ export function Importer({
     setCacheTime(0)
     filter('')
     select([])
+    assign({})
+  }
+  function previewHoyo(value: unknown, file = '') {
+    preview(parseHoYoLab(value, c), 'HoYoLAB', file)
+  }
+  function exitDialog() {
+    if (!page) close()
   }
   function connect() {
     const seq = cancelInput()
@@ -204,7 +229,7 @@ export function Importer({
   }
   async function lookup() {
     if (!valid || busy) return
-    const seq = resetInput()
+    const seq = beginInput()
     const controller = new AbortController()
     active.current = controller
     setBusy(true)
@@ -219,9 +244,8 @@ export function Importer({
         throw new Error(
           'В витрине нет реликвий 5★ на героях с последним возвышением. Проверьте открытых персонажей.',
         )
-      setUid('')
+      preview(inv, 'Enka.Network')
       setCacheTime(ttl)
-      setInventory(inv)
     } catch (e) {
       if (!controller.signal.aborted) setErr(errorText(e))
     } finally {
@@ -248,17 +272,21 @@ export function Importer({
     if (!inventory) return
     try {
       const team =
-        reuse && updated ? updated : picked.map((id) => fromInventory(inventory, c, hero(c, id).member))
+        reuse && updated
+          ? updated
+          : picked.map((id) =>
+              tryPiece(fromInventory(inventory, c, hero(c, id).member), inventory, fitting[id]),
+            )
       const profile = validateProfile({ ...p, team }, c)
       scan(inventory)
       load(profile)
-      close()
+      exitDialog()
     } catch (e) {
       setErr(errorText(e))
     }
   }
   async function read(file: File) {
-    const seq = resetInput()
+    const seq = beginInput()
     setUid('')
     try {
       if (file.size > 20 * 1024 * 1024) throw new Error('Размер файла превышает 20 МиБ.')
@@ -266,7 +294,7 @@ export function Importer({
       if (seq !== inputSequence.current) return
       const contents = JSON.parse(text.replace(/^\uFEFF/, ''))
       if (isHoYoLab(contents)) {
-        previewHoyo(contents)
+        previewHoyo(contents, file.name)
         return
       }
       const showcase =
@@ -275,7 +303,7 @@ export function Importer({
         const inv = showcase ? parseShowcase(contents, c) : parseInventory(contents, c)
         if (!inv.items.length)
           throw new Error('Нет подходящих реликвий 5★. Проверьте формат, язык и уровень.')
-        setInventory(inv)
+        preview(inv, showcase ? 'Enka.Network' : inv.configuredCones ? 'Fribbels' : 'HSR Scanner', file.name)
         return
       }
       if (contents?.profile && contents?.mode && Array.isArray(contents?.rows)) {
@@ -283,226 +311,360 @@ export function Importer({
         return
       }
       load(validateProfile(contents?.profile ?? contents, c))
-      close()
+      exitDialog()
     } catch (e) {
       if (seq === inputSequence.current)
         setErr(e instanceof SyntaxError ? 'Файл не содержит корректный JSON.' : errorText(e))
     }
   }
+
+  const sources = (
+    <>
+      <div className={'stack import-sources' + (inventory?.hoyo && !expanded ? ' compact' : '')}>
+        <HoyoSource
+          open={expanded}
+          toggle={() => {
+            if (link || connectionError) cancelInput()
+            expand(!expanded)
+          }}
+          connect={connect}
+          cancel={cancelInput}
+          invitation={link}
+          problem={connectionError}
+        />
+        <label className="file">
+          <Upload />
+          Выбрать файл JSON
+          <input
+            aria-label="Файл JSON"
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) void read(f)
+              e.target.value = ''
+            }}
+          />
+        </label>
+      </div>
+      {!inventory?.hoyo && (
+        <small>
+          Подходят файлы Railcraft, HoYoLAB, Enka.Network,{' '}
+          <a href="https://fribbels.github.io/hsr-optimizer/" target="_blank" rel="noreferrer">
+            Fribbels
+          </a>{' '}
+          и{' '}
+          <a href="https://github.com/kel-z/HSR-Scanner" target="_blank" rel="noreferrer">
+            HSR Scanner
+          </a>{' '}
+          на английском. Для боя доступны герои 70–80-го уровня после последнего возвышения и реликвии 5★. На
+          расчёт уходят только выбранные сборки без UID. Инвентарь остаётся в памяти вкладки до её обновления.
+        </small>
+      )}
+      {rating && (
+        <>
+          <label className="field">
+            Строка рейтинга
+            <select
+              aria-label="Строка рейтинга"
+              value={row}
+              onChange={(e) => {
+                setRow(+e.target.value)
+                setErr('')
+              }}
+            >
+              {rating.rows.map((x, i) => (
+                <option key={x.index} value={i}>
+                  {i + 1} · {x.label} ·{' '}
+                  {x.reachedAt !== undefined ? timeLabel(x.reachedAt, x.spentCycles) + ' · ' : ''}
+                  {fmt(x.total, 1)} урона{x.dreamWipe != null ? ' · Весь отряд захвачен' : ''}
+                  {x.firstLethal ? ' · Не хватило HP' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small>
+            Показаны числа из файла{rating.model ? ' · ' + rating.model : ''}. Выбранную сборку проверим и
+            заново рассчитаем текущей версией. Инвентарь в файл рейтинга не входит.
+          </small>
+          <button
+            className="primary"
+            onClick={() => {
+              try {
+                load(chosenProfile(rating, row, c))
+                exitDialog()
+              } catch (error) {
+                setErr(errorText(error))
+              }
+            }}
+          >
+            Открыть и пересчитать
+          </button>
+        </>
+      )}
+      {c.importByUid ? (
+        <details className="expand">
+          <summary>Загрузить открытую витрину по UID</summary>
+          <p>
+            По кнопке «Загрузить» сервер отправит UID в{' '}
+            <a href="https://enka.network/" target="_blank" rel="noreferrer">
+              Enka.Network
+            </a>
+            . Логин и пароль не нужны. UID не попадёт в сборку или историю. Временный кэш сервера содержит
+            обезличенный инвентарь.
+          </p>
+          <form
+            className="lookup"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void lookup()
+            }}
+          >
+            <label className="field">
+              UID Honkai: Star Rail
+              <input
+                type="text"
+                aria-label="UID Honkai: Star Rail"
+                placeholder="9 цифр"
+                autoComplete="off"
+                inputMode="numeric"
+                maxLength={9}
+                value={uid}
+                onChange={(e) => setUid(e.target.value.trim())}
+                disabled={busy}
+              />
+            </label>
+            {busy ? (
+              <button type="button" className="ghost" onClick={cancelInput}>
+                Отмена
+              </button>
+            ) : (
+              <button type="submit" className="primary" disabled={!valid}>
+                Загрузить
+              </button>
+            )}
+          </form>
+          {busy && <small role="status">Запрос витрины…</small>}
+        </details>
+      ) : (
+        <small>Автономный режим · загрузка по UID отключена.</small>
+      )}
+    </>
+  )
+  const alerts = (
+    <>
+      {cacheTime > 0 && (
+        <small role="status">
+          Витрина загружена. На момент запроса до обновления кэша Enka оставалось {cacheTime} с.
+        </small>
+      )}
+      {err && <Notice alert>{err}</Notice>}
+    </>
+  )
+  const speed = inventory && inventory.speedBounds && (
+    <div className="stack">
+      <label className="field">
+        Скорость на реликвиях
+        <select
+          value={inventory.speedBounds.model}
+          onChange={(e) => setInventory(projectSpeed(inventory, e.target.value === 'high' ? 'high' : 'low'))}
+        >
+          <option value="low">Нижняя граница</option>
+          <option value="high">Верхняя граница</option>
+        </select>
+      </label>
+      <small>
+        В новой команде выбор действует на все вещи из {inventory.hoyo ? 'HoYoLAB' : 'файла'}. При подборе для
+        текущего отряда уже надетые предметы сохраняют своё значение. «Влияние скрытой скорости» проверит
+        замену с разными значениями для каждой вещи.
+      </small>
+    </div>
+  )
+  const details = inventory && (
+    <>
+      {inventory.hoyo ? (
+        <HoyoPreview
+          focusOnLoad={!page}
+          inventory={inventory}
+          c={c}
+          previous={current}
+          onChange={(fixed) => {
+            setInventory(fixed)
+            const remaining = picked.filter((id) => fixed.hoyo?.cards.some((m) => m.id === id && m.ready))
+            setErr(
+              remaining.length === picked.length
+                ? ''
+                : 'Изменённая карточка больше не готова. Герой убран из нового отряда.',
+            )
+            select(remaining)
+          }}
+        />
+      ) : (
+        !page && (
+          <b>
+            {inventory.configuredCones ? 'Fribbels · ' : ''}Реликвий {fmt(inventory.items.length)} · Героев{' '}
+            {inventory.characters.length} ·{' '}
+            {inventory.configuredCones
+              ? 'Настроено конусов ' + Object.keys(inventory.configuredCones).length
+              : 'Конусов ' + inventory.cones.length}
+          </b>
+        )
+      )}
+      <div
+        className="import-notes"
+        tabIndex={updatedKits?.length || inventory.warnings.length ? 0 : undefined}
+      >
+        {!!updatedKits?.length && <p>Обновлённые способности Novaflare — {updatedKits.join(', ')}.</p>}
+        {inventory.warnings.slice(0, 12).map((w, i) => (
+          <p key={i}>{w}</p>
+        ))}
+      </div>
+      {inventory.configuredCones && <ImportNotes inventory={inventory} />}
+      {updated && (
+        <details className="expand">
+          <summary>Обновить текущий отряд из {inventory.hoyo ? 'HoYoLAB' : 'файла'}</summary>
+          <p>
+            Сохранятся порядок героев, ротации, цели усилений и условия боя. Заменим снаряжение, следы и
+            эйдолоны у всех героев. Ручные значения характеристик сбросятся.
+          </p>
+          <div className="stack">
+            {updated.map((m) => (
+              <div key={m.charId}>
+                <b>
+                  {hero(c, m.charId).name} · {m.level ?? 80} ур. · {rankText(m)}
+                </b>
+                <small>
+                  {lcName(c, m)}
+                  {m.lightcone ? ' · S' + m.lightcone.superimposition : ''}
+                </small>
+              </div>
+            ))}
+            <button className="primary" onClick={() => makeTeam(true)}>
+              Обновить отряд и рассчитать
+            </button>
+          </div>
+        </details>
+      )}
+      {current && (page || (current.hoyo && inventory.hoyo)) && (
+        <div className="hoyo-forget">
+          <small>Удаление списка сохранит текущий отряд и историю.</small>
+          <button
+            className="link"
+            onClick={() => {
+              beginInput()
+              clearPreview()
+              forget()
+            }}
+          >
+            Убрать список из вкладки
+          </button>
+        </div>
+      )}
+    </>
+  )
+  if (page) {
+    function changeSource(show: boolean) {
+      cancelInput()
+      setErr('')
+      setRating(undefined)
+      setUid('')
+      expand(false)
+      showSources(show)
+      window.scrollTo(0, 0)
+    }
+    if (inventory && !choosing) {
+      return (
+        <ImportReview
+          p={p}
+          c={c}
+          inv={inventory}
+          speedSpread={speedSpread}
+          source={inventory.hoyo ? 'HoYoLAB' : inventory.configuredCones ? 'Fribbels' : source}
+          filename={filename}
+          picked={picked}
+          select={select}
+          fitting={fitting}
+          assign={assign}
+          speed={speed}
+          change={() => changeSource(true)}
+          close={close}
+          save={saveCurrent}
+          openGear={() => scan(inventory)}
+          openFloor={() => chooseFloor(inventory)}
+          assemble={() => makeTeam()}
+        >
+          {alerts}
+          {current && inventory !== current && (
+            <small>После применения этот список заменит предыдущий. Списки не объединяются.</small>
+          )}
+          {details}
+        </ImportReview>
+      )
+    }
+    return (
+      <div className="import-page">
+        <div className="import-title">
+          <div>
+            <div className="micro">Шаг 1 из 3 · источник</div>
+            <h1>Загрузите героев</h1>
+          </div>
+          <div className="inline wrap">
+            {inventory && (
+              <button className="link" onClick={() => changeSource(false)}>
+                Вернуться к проверке
+              </button>
+            )}
+            <button className="link" onClick={close}>
+              Отменить загрузку
+            </button>
+          </div>
+        </div>
+        <div className="import-layout">
+          <div className="stack import-inputs">
+            {sources}
+            {alerts}
+          </div>
+          <aside className="import-guide">
+            <h2>Что попадёт в список</h2>
+            <dl>
+              <div>
+                <dt>HoYoLAB</dt>
+                <dd>Персонажи и надетые вещи из вашей Боевой хроники.</dd>
+              </div>
+              <div>
+                <dt>HSR Scanner</dt>
+                <dd>Герои и инвентарь, в том числе свободные вещи.</dd>
+              </div>
+              <div>
+                <dt>Fribbels</dt>
+                <dd>Сборки оптимизатора. Уровни героя и конуса приняты за 80.</dd>
+              </div>
+              <div>
+                <dt>Enka.Network</dt>
+                <dd>Только открытые герои из витрины.</dd>
+              </div>
+              <div>
+                <dt>Railcraft</dt>
+                <dd>
+                  Профиль или отчёт сразу заменит отряд и условия боя. В рейтинге сначала выберите строку.
+                </dd>
+              </div>
+            </dl>
+            <p>Инвентарь хранится в памяти этой вкладки. При применении новый список заменит предыдущий.</p>
+          </aside>
+        </div>
+      </div>
+    )
+  }
   return (
     <Modal title="Импорт данных" close={close} wide={candidates.length > 0 || !!inventory?.hoyo}>
       <div className={'modal-content stack' + (inventory?.hoyo && !link ? ' hoyo-loaded' : '')}>
-        <div className={'stack import-sources' + (inventory?.hoyo && !expanded ? ' compact' : '')}>
-          <HoyoSource
-            open={expanded}
-            toggle={() => {
-              if (link || connectionError) cancelInput()
-              expand(!expanded)
-            }}
-            connect={connect}
-            cancel={cancelInput}
-            invitation={link}
-            problem={connectionError}
-          />
-          <label className="file">
-            <Upload />
-            Выбрать файл JSON
-            <input
-              aria-label="Файл JSON"
-              type="file"
-              accept=".json,application/json"
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                if (f) void read(f)
-                e.target.value = ''
-              }}
-            />
-          </label>
-        </div>
-        {!inventory?.hoyo && (
-          <small>
-            Подходят файлы Railcraft, HoYoLAB, Enka.Network,{' '}
-            <a href="https://fribbels.github.io/hsr-optimizer/" target="_blank" rel="noreferrer">
-              Fribbels
-            </a>{' '}
-            и{' '}
-            <a href="https://github.com/kel-z/HSR-Scanner" target="_blank" rel="noreferrer">
-              HSR Scanner
-            </a>{' '}
-            на английском. Для боя доступны герои 70–80-го уровня после последнего возвышения и реликвии 5★.
-            На расчёт уходят только выбранные сборки без UID. Инвентарь остаётся в памяти вкладки до её
-            обновления.
-          </small>
-        )}
-        {rating && (
-          <>
-            <label className="field">
-              Строка рейтинга
-              <select
-                aria-label="Строка рейтинга"
-                value={row}
-                onChange={(e) => {
-                  setRow(+e.target.value)
-                  setErr('')
-                }}
-              >
-                {rating.rows.map((x, i) => (
-                  <option key={x.index} value={i}>
-                    {i + 1} · {x.label} ·{' '}
-                    {x.reachedAt !== undefined ? timeLabel(x.reachedAt, x.spentCycles) + ' · ' : ''}
-                    {fmt(x.total, 1)} урона{x.dreamWipe != null ? ' · Весь отряд захвачен' : ''}
-                    {x.firstLethal ? ' · Не хватило HP' : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <small>
-              Показаны числа из файла{rating.model ? ' · ' + rating.model : ''}. Выбранную сборку проверим и
-              заново рассчитаем текущей версией. Инвентарь в файл рейтинга не входит.
-            </small>
-            <button
-              className="primary"
-              onClick={() => {
-                try {
-                  load(chosenProfile(rating, row, c))
-                  close()
-                } catch (error) {
-                  setErr(errorText(error))
-                }
-              }}
-            >
-              Открыть и пересчитать
-            </button>
-          </>
-        )}
-        {c.importByUid ? (
-          <details className="expand">
-            <summary>Загрузить открытую витрину по UID</summary>
-            <p>
-              По кнопке «Загрузить» сервер отправит UID в{' '}
-              <a href="https://enka.network/" target="_blank" rel="noreferrer">
-                Enka.Network
-              </a>
-              . Логин и пароль не нужны. UID не попадёт в сборку или историю. Временный кэш сервера содержит
-              обезличенный инвентарь.
-            </p>
-            <form
-              className="lookup"
-              onSubmit={(e) => {
-                e.preventDefault()
-                void lookup()
-              }}
-            >
-              <label className="field">
-                UID Honkai: Star Rail
-                <input
-                  type="text"
-                  aria-label="UID Honkai: Star Rail"
-                  placeholder="9 цифр"
-                  autoComplete="off"
-                  inputMode="numeric"
-                  maxLength={9}
-                  value={uid}
-                  onChange={(e) => setUid(e.target.value.trim())}
-                  disabled={busy}
-                />
-              </label>
-              {busy ? (
-                <button type="button" className="ghost" onClick={resetInput}>
-                  Отмена
-                </button>
-              ) : (
-                <button type="submit" className="primary" disabled={!valid}>
-                  Загрузить
-                </button>
-              )}
-            </form>
-            {busy && <small role="status">Запрос витрины…</small>}
-          </details>
-        ) : (
-          <small>Автономный режим · загрузка по UID отключена.</small>
-        )}
-        {cacheTime > 0 && (
-          <small role="status">
-            Витрина загружена. На момент запроса до обновления кэша Enka оставалось {cacheTime} с.
-          </small>
-        )}
-        {err && <Notice alert>{err}</Notice>}
+        {sources}
+        {alerts}
         {inventory && !link && (
           <>
-            {inventory.hoyo ? (
-              <HoyoPreview
-                inventory={inventory}
-                c={c}
-                previous={current}
-                onChange={(fixed) => {
-                  setInventory(fixed)
-                  setErr('')
-                  select((ids) => ids.filter((id) => fixed.hoyo?.cards.some((m) => m.id === id && m.ready)))
-                }}
-              />
-            ) : (
-              <b>
-                {inventory.configuredCones ? 'Fribbels · ' : ''}Реликвий {fmt(inventory.items.length)} ·
-                Героев {inventory.characters.length} ·{' '}
-                {inventory.configuredCones
-                  ? 'Настроено конусов ' + Object.keys(inventory.configuredCones).length
-                  : 'Конусов ' + inventory.cones.length}
-              </b>
-            )}
-            <div className="import-notes">
-              {!!updatedKits?.length && <p>Обновлённые способности Novaflare — {updatedKits.join(', ')}.</p>}
-              {inventory.warnings.slice(0, 12).map((w, i) => (
-                <p key={i}>{w}</p>
-              ))}
-            </div>
-            {inventory.configuredCones && <ImportNotes inventory={inventory} />}
-            {inventory.speedBounds && (
-              <div className="stack">
-                <label className="field">
-                  Скорость на реликвиях
-                  <select
-                    value={inventory.speedBounds.model}
-                    onChange={(e) =>
-                      setInventory(projectSpeed(inventory, e.target.value === 'high' ? 'high' : 'low'))
-                    }
-                  >
-                    <option value="low">Нижняя граница</option>
-                    <option value="high">Верхняя граница</option>
-                  </select>
-                </label>
-                <small>
-                  В новой команде выбор действует на все вещи из {inventory.hoyo ? 'HoYoLAB' : 'файла'}. При
-                  подборе для текущего отряда уже надетые предметы сохраняют своё значение. «Влияние скрытой
-                  скорости» проверит замену с разными значениями для каждой вещи.
-                </small>
-              </div>
-            )}
-            {updated && (
-              <details className="expand">
-                <summary>Обновить текущий отряд из {inventory.hoyo ? 'HoYoLAB' : 'файла'}</summary>
-                <p>
-                  Сохранятся порядок героев, ротации, цели усилений и условия боя. Заменим снаряжение, следы и
-                  эйдолоны у всех героев. Ручные значения характеристик сбросятся.
-                </p>
-                <div className="stack">
-                  {updated.map((m) => (
-                    <div key={m.charId}>
-                      <b>
-                        {hero(c, m.charId).name} · {m.level ?? 80} ур. · {rankText(m)}
-                      </b>
-                      <small>
-                        {lcName(c, m)}
-                        {m.lightcone ? ' · S' + m.lightcone.superimposition : ''}
-                      </small>
-                    </div>
-                  ))}
-                  <button className="primary" onClick={() => makeTeam(true)}>
-                    Обновить отряд и рассчитать
-                  </button>
-                </div>
-              </details>
-            )}
+            {details}
+            {speed}
             {!!candidates.length && (
               <>
                 <h3>Герои с шестью реликвиями · {picked.length} / 4</h3>
@@ -528,47 +690,38 @@ export function Importer({
                       inventory.cones.find((l) => l.owner === m.charId) ??
                       inventory.configuredCones?.[m.charId]
                     return (
-                      <button
-                        className="pick"
-                        key={m.charId}
-                        aria-label={'В отряд · ' + char.name}
-                        aria-pressed={index >= 0}
-                        disabled={!available}
-                        onClick={() =>
-                          select(index < 0 ? [...picked, m.charId] : picked.filter((id) => id !== m.charId))
-                        }
-                      >
+                      <div className="pick" key={m.charId}>
                         <Avatar id={char.id} />
-                        <span>
-                          {char.name}
-                          <small>
-                            Ур. {m.level ?? 80} · {rankText(m)} · {Object.values(m.skillLevels).join(' / ')}
-                          </small>
-                          {speedSpread.has(char.id) && (
-                            <small>Разброс скорости · {fmt(speedSpread.get(char.id)!, 1)}</small>
-                          )}
-                          {!cone && <small>Без конуса</small>}
-                        </span>
+                        <div>
+                          <button
+                            aria-label={'В отряд · ' + char.name}
+                            aria-describedby={'import-stats-' + m.charId}
+                            aria-pressed={index >= 0}
+                            disabled={!available}
+                            onClick={() =>
+                              select(
+                                index < 0 ? [...picked, m.charId] : picked.filter((id) => id !== m.charId),
+                              )
+                            }
+                          >
+                            {char.name}
+                          </button>
+                          <div id={'import-stats-' + m.charId}>
+                            <small>
+                              Ур. {m.level ?? 80} · {rankText(m)} · {Object.values(m.skillLevels).join(' / ')}
+                            </small>
+                            {speedSpread.has(char.id) && (
+                              <small>Разброс скорости · {fmt(speedSpread.get(char.id)!, 1)}</small>
+                            )}
+                            {!cone && <small>Без конуса</small>}
+                          </div>
+                        </div>
                         {index >= 0 && <b>{index + 1}</b>}
-                      </button>
+                      </div>
                     )
                   })}
                 </div>
               </>
-            )}
-            {current?.hoyo && inventory.hoyo && (
-              <div className="hoyo-forget">
-                <small>Удаление списка HoYoLAB сохранит текущий отряд и историю.</small>
-                <button
-                  className="link"
-                  onClick={() => {
-                    resetInput()
-                    forget()
-                  }}
-                >
-                  Убрать список из вкладки
-                </button>
-              </div>
             )}
             <div className="inline wrap spread import-actions">
               {inventory.hoyo && picked.length > 0 && (
@@ -579,7 +732,7 @@ export function Importer({
                       <button
                         key={id}
                         type="button"
-                        aria-label={'Убрать из отряда · ' + name}
+                        aria-label={'Убрать из отряда · ' + (i + 1) + ' ' + name}
                         title={'Убрать из отряда · ' + name}
                         onClick={() => select(picked.filter((value) => value !== id))}
                       >
@@ -597,11 +750,16 @@ export function Importer({
                 disabled={!inventory.items.length}
                 onClick={() => {
                   scan(inventory)
-                  close()
+                  exitDialog()
                 }}
               >
                 {floor ? 'Использовать в Зале' : 'Открыть подбор'}
               </button>
+              {!floor && inventory.characters.length > 0 && (
+                <button className="ghost" onClick={() => chooseFloor(inventory)}>
+                  Подобрать два отряда
+                </button>
+              )}
               {!!candidates.length && (
                 <button className="primary" onClick={() => makeTeam()} disabled={!picked.length}>
                   Собрать отряд
@@ -1181,9 +1339,9 @@ export function Help({ c, close, load }: { c: Catalog; close: () => void; load: 
           противников и ограничения указаны в окне Зала.
         </p>
         <p>
-          Если отряду не хватило HP, «Зал» по умолчанию переносит такую пару в конец списка. Можно снять
-          флажок и сравнить время и урон. При включённой остановке после смертельного удара расчёт завершится
-          досрочно. Если все герои захвачены Мемом, победа не засчитывается.
+          Если отряду не хватило HP, на экране «Этаж» такая пара по умолчанию попадает в конец списка. Можно
+          отключить приоритет выживания и сравнить время и урон. При включённой остановке после смертельного
+          удара расчёт завершится досрочно. Если все герои захвачены Мемом, победа не засчитывается.
         </p>
         <p>
           На 11.1.2 у Зандара одна полоса HP. При смене режима его уязвимость растёт на 50 процентных пунктов.
@@ -1389,7 +1547,7 @@ export function Help({ c, close, load }: { c: Catalog; close: () => void; load: 
           несколько начислений.
         </p>
         <p>
-          В «Хронологии» выберите «Действия противников». Знак «+» в строке удара показывает прямое пополнение
+          В «Журнале» выберите «Действия противников». Знак «+» в строке удара показывает прямое пополнение
           отряда. В подробностях видны получатели, переполнение и шкала после реакций. Сверхспособность,
           оплаченную первым ударом, можно успеть применить до второго действия врага. «Сравнить без атак»
           считает тот же профиль повторно и показывает разницу в уроне, времени первой сверхспособности и
@@ -1432,7 +1590,7 @@ export function Help({ c, close, load }: { c: Catalog; close: () => void; load: 
           игре.
         </p>
         <p>
-          В «Хронологии» раскройте атаку, чтобы увидеть расчёт. В «Ротации» указано первое попадание, на
+          В «Журнале» раскройте атаку, чтобы увидеть расчёт. В «Защите и HP» указано первое попадание, на
           которое не хватило HP, а в серии можно открыть такой бой. Лечение, снятие эффектов и воскрешения
           учтены частично. Включите «Остановить при нехватке HP», чтобы остановиться на первом
           непредотвращённом смертельном попадании. Иначе расчёт продолжится с минимумом 1 HP, поэтому
@@ -1581,8 +1739,7 @@ export function Help({ c, close, load }: { c: Catalog; close: () => void; load: 
             'scheduler',
             'zod',
             'lucide-react',
-            'manrope',
-            'jetbrains-mono',
+            'ibm-plex',
           ].map((name) => (
             <a key={name} href={'/licenses/' + name + '.txt'} target="_blank" rel="noreferrer">
               {name}

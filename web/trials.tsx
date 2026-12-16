@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown, Dices, Download } from 'lucide-react'
+import { Download } from 'lucide-react'
 import {
   errorText,
   fmt,
@@ -180,17 +180,11 @@ export function Trials({ c, p, baseline, renderFight }: Props) {
     }
   }
   return (
-    <details className="card disclosure">
-      <summary>
-        <span>
-          <Dices />
-          Серия боёв
-        </span>
-        <span className="muted">
-          {series ? fmt(series.iterations) + ' боёв' : 'Монте-Карло'}
-          <ChevronDown />
-        </span>
-      </summary>
+    <section className="trials">
+      <div className="section-heading">
+        <h2>Повторы боя</h2>
+        <span className="muted">{series ? fmt(series.iterations) + ' боёв' : 'Монте-Карло'}</span>
+      </div>
       <div className="prose">
         <p>
           Каждый бой заново расходует энергию и очки навыков. Автоматическая стратегия берёт за основу ротацию
@@ -349,6 +343,6 @@ export function Trials({ c, p, baseline, renderFight }: Props) {
           </>
         )}
       </div>
-    </details>
+    </section>
   )
 }

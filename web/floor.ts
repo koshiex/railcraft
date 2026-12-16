@@ -60,6 +60,15 @@ export function conflict(a: Member[], b: Member[]) {
   }
 }
 export function planFloor(c: Catalog, left: Candidate[], right: Candidate[], s: Settings) {
+  function* combinations(): Generator<[Candidate, Candidate]> {
+    for (const a of left) for (const b of right) yield [a, b]
+  }
+  return planMatchups(c, combinations(), s)
+}
+
+// Account-wide allocation may depend on both teams. Keep the chosen outfits
+// together instead of taking a second Cartesian product after allocating them.
+export function planMatchups(c: Catalog, matches: Iterable<[Candidate, Candidate]>, s: Settings) {
   const cache = new Map<string, Job>()
   const jobs: Job[] = []
   const pairs: Pair[] = []
@@ -74,7 +83,10 @@ export function planFloor(c: Catalog, left: Candidate[], right: Candidate[], s: 
       !team.some((m) => m.charId === '1511') &&
       team.some((m) => elation.has(m.charId))
     ) {
-      aha = aeon ? ahaEquipped(aeon.lightcone) : s.aha
+      // The bench aura loses its signature if either node borrows that
+      // physical copy. When Aha fights, their new loadout takes precedence.
+      const lent = (m: Member) => m.coneSource?.owner === '1511' && m.lightcone?.id === '23065'
+      aha = aeon ? ahaEquipped(aeon.lightcone) : team.some(lent) || other.team.some(lent) ? 'owned' : s.aha
     }
     const key = half + ':' + aha + ':' + candidate.key
     const done = cache.get(key)
@@ -111,15 +123,14 @@ export function planFloor(c: Catalog, left: Candidate[], right: Candidate[], s: 
     cache.set(key, entry)
     return entry
   }
-  for (const a of left)
-    for (const b of right) {
-      const reason = conflict(a.team, b.team)
-      if (reason) {
-        blocked[reason]++
-        continue
-      }
-      pairs.push({ left: job(a, b, 1), right: job(b, a, 2) })
+  for (const [a, b] of matches) {
+    const reason = conflict(a.team, b.team)
+    if (reason) {
+      blocked[reason]++
+      continue
     }
+    pairs.push({ left: job(a, b, 1), right: job(b, a, 2) })
+  }
   return { jobs, pairs, blocked }
 }
 
@@ -146,7 +157,7 @@ export type Clear = {
   defeats: number
   rotation: Report['rotation']
 }
-type Outcome = Pick<Clear, 'reachedAt' | 'spentCycles' | 'progress' | 'firstLethal'>
+type Outcome = Pick<Clear, 'reachedAt' | 'spentCycles' | 'progress' | 'firstLethal' | 'dreamWipe'>
 export function classifyTime(spent: number) {
   const remaining = Math.max(0, 30 - spent)
   return { remaining, met: Number(remaining >= 10) + Number(remaining >= 20) }
@@ -154,7 +165,7 @@ export function classifyTime(spent: number) {
 export function combined(a: Outcome, b: Outcome) {
   const cycles = a.spentCycles != null && b.spentCycles != null ? a.spentCycles + b.spentCycles : null
   return {
-    unsafe: Number(!!a.firstLethal) + Number(!!b.firstLethal),
+    unsafe: Number(!!a.firstLethal || a.dreamWipe != null) + Number(!!b.firstLethal || b.dreamWipe != null),
     completed: Number(a.spentCycles != null) + Number(b.spentCycles != null),
     cycles,
     time: cycles == null ? null : classifyTime(cycles),

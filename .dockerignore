@@ -11,3 +11,4 @@ profile.json
 railcraft*.json
 reports
 examples
+!examples/rc-1.27/demo-8.json

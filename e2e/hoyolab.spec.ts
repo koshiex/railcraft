@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { card, records } from '../test-support/hoyolab.js'
 import { chronicleURL } from '../shared/hoyolab/protocol.js'
 import { hoyoSnapshot } from '../shared/hoyolab/snapshot.js'
+import { pickMembers } from './floor-pick'
 
 const btn = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 const file = (p: Page, obj: unknown) =>
@@ -157,21 +158,14 @@ test('use just eight equipped characters in two Hall teams. Extra roster records
 }) => {
   await page.goto('/')
   await expect(page.getByTestId('total')).toBeVisible()
-  await btn(page, 'Зал').click()
+  await btn(page, 'Этаж').click()
   await btn(page, 'Загрузить инвентарь').click()
   const ids = [1001, 1002, 1003, 8008, 1413, 1213, 1013, 1307]
   const list = [...ids, 1102].map((id) => card(id))
   await file(page, records(...list))
   await btn(page, 'Использовать в Зале').click()
   await expect(page.getByText('HoYoLAB · 9 героев', { exact: true })).toBeVisible()
-  for (const half of [1, 2]) {
-    await page.getByLabel('Отряд на узел ' + half, { exact: true }).selectOption('custom')
-    for (let i = 1; i <= 4; i++) {
-      await page
-        .getByLabel('Герой ' + i + ' · узел ' + half, { exact: true })
-        .selectOption(String(ids[4 * (half - 1) + i - 1]))
-    }
-  }
+  for (const half of [1, 2]) await pickMembers(page, half, ids.slice(4 * (half - 1), 4 * half))
   const jobs: { profile: { team: { charId: string; relics: { items: { id: string }[] } }[] } }[] = []
   page.on('request', (req) => {
     if (req.url().endsWith('/api/clear')) jobs.push(req.postDataJSON())
@@ -215,8 +209,8 @@ test('safely inspect an incomplete build, then equip from HoYoLAB and forget the
   await expect(page.getByRole('heading', { name: 'Герои из HoYoLAB' })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(btn(page, 'Настроить Зеле В ночи · 60/70 E0 S2')).toContainText('E0 S2')
-  await btn(page, 'Подбор').click()
-  await btn(page, 'Инвентарь').click()
+  await btn(page, 'Улучшить').click()
+  await btn(page, 'Из моих вещей').click()
   await expect(btn(page, 'Импортировать')).toBeVisible()
 })
 
@@ -268,8 +262,8 @@ test('a four slot team stays visible across Russian and English search in a full
   await expect(btn(page, 'В отряд · Пела')).toBeDisabled()
   const picker = page.getByRole('group', { name: 'Выбранные герои' })
   await expect(picker.getByRole('button')).toHaveCount(4)
-  await expect(btn(page, 'Убрать из отряда · Цзин Юань')).toBeVisible()
-  await btn(page, 'Убрать из отряда · Цзин Юань').click()
+  await expect(btn(page, 'Убрать из отряда · 2 Цзин Юань')).toBeVisible()
+  await btn(page, 'Убрать из отряда · 2 Цзин Юань').click()
   await btn(page, 'В отряд · Пела').click()
   expect(await page.locator('dialog').evaluate((x) => x.scrollWidth - x.clientWidth)).toBeLessThan(2)
   const next = page.waitForResponse((r) => r.url().endsWith('/api/simulate'))

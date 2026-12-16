@@ -138,6 +138,8 @@ test('Every node must match model, base total, enemy objective, counters and int
     { lethal: undefined },
     { lethal: [8] },
     { lethal: [0, 0] },
+    { dreamWipe: [8] },
+    { dreamWipe: [1] },
     { lethal: [1.5] },
     { reinforcements: { goal: 4 } },
     { spentCycles: [null, 1, 1, 1, 1, 1, 1, 1] },
@@ -233,4 +235,17 @@ test('On floor 12, combined statistics agree with every individual replay, inclu
   assert.equal(check.success, spent.length)
   assert.equal(check.fast, spent.filter((t) => t <= 10).length)
   assert.equal(check.meanCycles, spent.length ? spent.reduce((a, b) => a + b, 0) / spent.length : null)
+})
+
+test('a captured team is a defeat in the series and has a dedicated replay index', () => {
+  const a = summarizeNode({ spentCycles: [null, null, null, 1], lethal: [2], dreamWipe: [0, 2] })
+  const b = node([1, 1, 1, 1])
+  const result = summarizePair(a, b)
+  assert.equal(a.firstCapture, 1)
+  assert.equal(a.firstTimeout, 2)
+  assert.equal(a.timeouts, 1)
+  assert.equal(result.success, 1)
+  assert.equal(result.unsafe, 2)
+  assert.equal(result.captured, 2)
+  assert.equal(result.incomplete, 1)
 })

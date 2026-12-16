@@ -1,9 +1,8 @@
 .hoyo-source,
 .hoyo-result {
   min-width: 0;
-  border: 1px solid #36465a;
-  background: linear-gradient(115deg, #1a2c35, #151f2e);
-  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--base);
   overflow-wrap: anywhere;
 }
 .hoyo-toggle {
@@ -13,15 +12,13 @@
   justify-content: flex-start;
   gap: 12px;
   padding: 15px;
-  border-radius: 14px;
 }
 .hoyo-toggle:hover,
 .hoyo-toggle[aria-expanded='true'] {
-  background: #1d304080;
+  background: var(--track);
 }
 .hoyo-toggle b {
   font-size: 16px;
-  letter-spacing: -0.025em;
 }
 .hoyo-toggle small {
   display: block;
@@ -34,9 +31,8 @@
   place-items: center;
   min-width: 38px;
   height: 38px;
-  background: #244544;
-  color: var(--accent);
-  border-radius: 12px;
+  background: var(--signal);
+  color: var(--fg);
 }
 .hoyo-toggle > svg {
   margin-left: auto;
@@ -46,7 +42,7 @@
   transform: rotate(180deg);
 }
 #hoyo-steps {
-  border-top: 1px solid #2c424f;
+  border-top: 1px solid var(--line);
   padding: 14px 16px;
   color: var(--soft);
   font-size: 13px;
@@ -62,16 +58,18 @@
   margin-top: 15px;
 }
 #hoyo-steps li::marker {
-  color: var(--accent);
+  color: var(--fg);
   font-weight: 700;
 }
 #hoyo-steps a {
-  color: var(--accent);
+  color: var(--fg);
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font-size: 14px;
-  font-weight: 730;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
 }
 #hoyo-steps a svg,
 .hoyo-privacy svg {
@@ -93,8 +91,7 @@
 #hoyo-steps code {
   font-family: var(--mono);
   color: var(--fg);
-  background: #0d151e;
-  border-radius: 4px;
+  background: var(--track);
   padding: 0 3px;
 }
 #hoyo-steps button {
@@ -106,24 +103,23 @@
 .hoyo-privacy {
   display: flex;
   gap: 7px;
-  border-top: 1px solid #334252;
+  border-top: 1px solid var(--line);
   padding-top: 13px;
   margin-bottom: 9px;
   font-size: 12px;
 }
 .hoyo-privacy svg {
-  color: var(--accent);
+  color: var(--fg);
 }
 .hoyo-wait {
-  background: #111a25;
+  background: var(--track);
   padding: 12px;
-  border-radius: 11px;
   margin-top: 11px;
 }
 .hoyo-wait strong {
   display: block;
   font: 680 25px/1.5 var(--mono);
-  color: var(--accent);
+  color: var(--fg);
   letter-spacing: 3px;
 }
 .hoyo-result {
@@ -135,7 +131,7 @@
 #hoyo-steps small {
   font-size: 12px;
   line-height: 1.5;
-  color: #aebed1;
+  color: var(--soft);
 }
 .hoyo-metrics {
   display: grid;
@@ -143,9 +139,8 @@
   gap: 8px;
 }
 .hoyo-metrics > div {
-  background: #0f1822;
-  border: 1px solid #2c404b;
-  border-radius: 9px;
+  background: var(--track);
+  border: 1px solid var(--line);
   padding: 9px 12px;
   display: flex;
   flex-direction: column;
@@ -153,7 +148,7 @@
   gap: 5px;
 }
 .hoyo-metrics b {
-  font-size: 20px;
+  font: 600 24px/1.2 var(--condensed);
 }
 .hoyo-review {
   min-width: 0;
@@ -168,7 +163,7 @@
 .hoyo-review li {
   display: flex;
   gap: 10px;
-  border-top: 1px solid #31444e;
+  border-top: 1px solid var(--line);
   padding: 8px 0;
 }
 .hoyo-review li div {
@@ -182,7 +177,8 @@
   margin-top: 8px;
 }
 .hoyo-attention {
-  color: #f5c589;
+  font-weight: 600;
+  color: var(--fg);
   font-size: 13px;
 }
 .hoyo-delta {
@@ -263,7 +259,7 @@
 }
 .hoyo-heading p {
   font-size: 13px;
-  color: var(--accent);
+  color: var(--fg);
   font-weight: 660;
 }
 #hoyo-steps summary,
@@ -276,7 +272,7 @@
 #hoyo-steps summary::after,
 .hoyo-review summary::after {
   content: '+';
-  color: var(--accent);
+  color: var(--fg);
   font-size: 16px;
   margin-left: auto;
 }
@@ -357,7 +353,6 @@
   .hoyo-loaded .compact .hoyo-icon {
     min-width: 26px;
     height: 30px;
-    border-radius: 8px;
   }
   .hoyo-loaded .compact .hoyo-icon svg {
     width: 16px;
@@ -392,17 +387,16 @@
 .hoyo-slots button {
   padding: 3px 6px;
   min-width: 0;
-  background: #20303f;
-  border-radius: 9px;
+  background: var(--signal);
   gap: 5px;
   font-size: 12px;
   justify-content: flex-start;
 }
 .hoyo-slots button:hover {
-  background: #344154;
+  background: var(--track);
 }
 .hoyo-slots button b {
-  color: var(--accent);
+  color: var(--fg);
 }
 .hoyo-slots button span:not(:last-child) {
   white-space: nowrap;

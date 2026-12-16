@@ -1,6 +1,6 @@
 # Происхождение кода и данных
 
-Railcraft — неофициальный инструмент для локальных расчётов. Honkai: Star Rail, названия, игровые тексты и портреты принадлежат соответствующим правообладателям, включая HoYoverse. Проект не связан с разработчиками игры или упомянутыми ниже сервисами. Публичное размещение и распространение материалов игры требуют отдельной проверки прав.
+Railcraft — неофициальный инструмент для локальных расчётов. Honkai: Star Rail, названия, игровые тексты, портреты и иконки принадлежат соответствующим правообладателям, включая HoYoverse. Проект не связан с разработчиками игры или упомянутыми ниже сервисами. Публичное размещение и распространение материалов игры требуют отдельной проверки прав.
 
 ## Что входит в проект
 
@@ -8,9 +8,11 @@ Railcraft — неофициальный инструмент для локал�
 | --- | --- |
 | [hsr_modeling](https://github.com/lakeofsky347/hsr_modeling/tree/7a037d62ea1c73b6c0d1852d77134548f8841bb8/engine2) | За основу [vendor/engine2](vendor/engine2) взята версия `7a037d62`, Copyright (c) 2026 lakeofsky347, [MIT](vendor/engine2/LICENSE). Существенно изменены события, правила боя, поиск, отчёты, обработчики персонажей и предметов. Введены управляемые случайные прогоны. |
 | [Исходные параметры](https://github.com/lakeofsky347/hsr_modeling/blob/7a037d62ea1c73b6c0d1852d77134548f8841bb8/engine2/data.gen.js) | Файл `data.gen.js` сохранён без изменений. Это снимок Nanoka 4.6.51. Поправки к 4.7 применяются в [release.js](vendor/engine2/release.js) и отдельных обработчиках. Для обновлённых вариантов способностей есть отдельные параметры [novaflare.json](vendor/engine2/overrides/novaflare.json). |
-| [StarRailRes](https://github.com/Mar-7th/StarRailRes/tree/03907e798b46f9eb109a1f882055cdf49ce3d374) | Снимок `03907e79`. Выбранные названия и умения в `server/names.json` и `server/skills.json`, малые следы в `vendor/starrailres/minor.json`, данные обновлённых умений и статичные миниатюры в `public/avatars`. В репозитории указана [AGPL-3.0](vendor/starrailres/LICENSE). [Проверка чисел](tools/verify-data.mjs) загружает таблицы этой же ревизии. |
+| [StarRailRes](https://github.com/Mar-7th/StarRailRes/tree/03907e798b46f9eb109a1f882055cdf49ce3d374) | Снимок `03907e79`. Выбранные названия и умения в `server/names.json` и `server/skills.json`, малые следы в `vendor/starrailres/minor.json`, данные обновлённых умений, миниатюры в `public/avatars`, [иконки редактора](public/art) и [названия узлов карты следов](web/art-data.titles.json). В репозитории указана [AGPL-3.0](vendor/starrailres/LICENSE). [Проверка чисел](tools/verify-data.mjs) загружает таблицы этой же ревизии. |
 
-Тексты лицензий доступны в [public/licenses](public/licenses) и в запущенном приложении по таким же именам в `/licenses/`. Для React, React DOM, Scheduler и Zod сохранены тексты MIT, для lucide-react — лицензии Lucide и Feather, для Manrope и JetBrains Mono — SIL Open Font License 1.1. Версии пакетов закреплены в [package-lock.json](package-lock.json).
+[Сборщик иконок](tools/collect-art.mjs) берёт поле `icon` из таблиц `index_new/en/{light_cones,relic_sets,relics}.json` и `index_new/ru/character_skill_trees.json` того же снимка StarRailRes. Для девяти путей выбраны миниатюры `icon_small` из `index_new/en/paths.json`. В `public/art` сохранены исходные PNG с локальными именами для 172 конусов, 64 комплектов, 196 отдельных предметов и 817 узлов навыков 99 героев. Для русских подписей используются имена узлов и связанных навыков из `index_new/ru/character_skills.json`. Для узла Радости берётся имя первой связанной способности. Команда `node tools/collect-art.mjs /путь/к/StarRailRes --check` сверяет изображения и подписи с локальной копией снимка. Без `--check` команда пересобирает их.
+
+Тексты лицензий доступны в [public/licenses](public/licenses) и в запущенном приложении по таким же именам в `/licenses/`. Для React, React DOM, Scheduler и Zod сохранены тексты MIT, для lucide-react — лицензии Lucide и Feather, для [IBM Plex](https://github.com/IBM/plex) — [SIL Open Font License 1.1](public/licenses/ibm-plex.txt). В [web/fonts](web/fonts) лежат исходные WOFF2 из каталогов `fonts/complete/woff2` пакетов `@ibm/plex-sans` 2.0.0, `@ibm/plex-sans-condensed` 3.0.0 и `@ibm/plex-mono` 2.5.0. Остальные версии зависимостей закреплены в [package-lock.json](package-lock.json).
 
 ### Боевая хроника HoYoLAB
 

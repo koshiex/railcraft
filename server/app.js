@@ -88,14 +88,13 @@ async function body(req) {
     throw problem(400, 'Не удалось прочитать JSON.')
   }
 }
+const appFile =
+  /^\/(?:index\.html|railcraft-hoyolab\.zip|mark\.svg|avatars\/\d{4}\.png|assets\/[\w.-]+|licenses\/[a-z0-9-]+\.txt)$/
+const artFile =
+  /^\/art\/(?:path\/[A-Z][a-z]+|cone\/\d{5}|relic\/\d{3}(?:-[a-z]+)?|skill\/\d{4}-[A-Za-z0-9]+)\.png$/
 async function files(path, res) {
   if (path === '/') path = '/index.html'
-  if (
-    !/^\/(?:index\.html|railcraft-hoyolab\.zip|mark\.svg|avatars\/\d{4}\.png|assets\/[\w.-]+|licenses\/[a-z0-9-]+\.txt)$/.test(
-      path,
-    ) ||
-    !Object.hasOwn(types, extname(path))
-  )
+  if ((!appFile.test(path) && !artFile.test(path)) || !Object.hasOwn(types, extname(path)))
     throw problem(404, 'Файл не найден.')
   let bytes
   try {

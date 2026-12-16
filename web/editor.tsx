@@ -1,32 +1,11 @@
-import { affinity, rankText } from '../shared/affinitive.js'
-import { useState } from 'react'
-import {
-  hasNovaflare,
-  coneLevels,
-  coneLevel,
-  wornCone,
-  inactiveAt,
-  traceLevel,
-  traceCap,
-} from '../shared/progression.js'
-import {
-  ArrowUp,
-  ArrowDown,
-  ChevronRight,
-  SlidersHorizontal,
-  UsersRound,
-  Crosshair,
-  Plus,
-  Search,
-  Trash2,
-} from 'lucide-react'
-import { Priority, firstRule } from './priority'
-import { maxSteps, validSequence, sequenceSteps } from '../shared/strategy.js'
-import { PieceEditor } from './piece-editor'
+import { rankText } from '../shared/affinitive.js'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { HeroPicker, PresetPicker } from './hero-picker'
+import { scanTeams } from './floor-teams'
+import { ChevronRight, SlidersHorizontal, UsersRound, Crosshair, Plus } from 'lucide-react'
 import { AhaSettings } from './aha'
-import { coneNote } from './loadouts'
-import { MAINS, SUB_STATS, mainValue } from '../shared/inventory.js'
-import { identity, validateProfile } from '../shared/schema.js'
+import { mainValue } from '../shared/inventory.js'
+import { validateProfile } from '../shared/schema.js'
 import { WaveFormation, withHP } from './formation'
 import { Hall } from './hall'
 import { attackSummary } from '../shared/attack-mode.js'
@@ -37,28 +16,35 @@ import {
   type Member,
   type Catalog,
   type Preset,
-  supportLabel,
-  type Manual,
+  type Inventory,
   type Piece,
   lcName,
   hero,
-  elements,
   levels,
-  paths,
-  traceNames,
   stats,
-  flat,
   statValue,
   slots,
   fmt,
   setName,
-  replaceMember,
+  withTeam,
   errorText,
 } from './domain'
-import { PreviewBar, usePreview, PanelSources } from './preview'
-import { Avatar, Element, Numeric, Check, Modal, Notice, Segments } from './ui'
+import { Avatar, Element, Numeric, Check, Modal, Notice } from './ui'
 
-type Props = { p: Profile; c: Catalog; update: (v: Profile) => void }
+const UnitEditor = lazy(() =>
+  import('./unit-editor').catch(() => ({
+    default: ({ close }: { close: () => void }) => (
+      <Modal title="Настройка героя" close={close}>
+        <div className="modal-content">
+          <Notice alert>
+            Не удалось загрузить редактор. Проверьте соединение. Сохраните профиль перед обновлением страницы.
+          </Notice>
+        </div>
+      </Modal>
+    ),
+  })),
+)
+type Props = { inventory?: Inventory; p: Profile; c: Catalog; update: (v: Profile) => void }
 const levelOptions = (a: number, b: number, prefix = '') =>
   levels(a, b).map((n) => (
     <option key={n} value={n}>
@@ -88,724 +74,6 @@ export function PieceList({ items, c }: { items: Piece[]; c: Catalog }) {
         </details>
       ))}
     </div>
-  )
-}
-function ManualEditor({ r, c, edit }: { r: Manual; c: Catalog; edit: (r: Manual) => void }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <Check
-        label="Два пещерных комплекта по 2 предмета"
-        checked={!!r.pair}
-        onChange={(v) => {
-          const { pair, ...other } = r
-          const ids = c.relics.filter((s) => s.kind === 'cavern').map((s) => s.id)
-          const first = r.set4 ?? ids[0]
-          edit(
-            v
-              ? { ...other, set4: null, pair: [first, ids.find((id) => id !== first)!] }
-              : { ...other, set4: pair?.[0] ?? null },
-          )
-        }}
-      />
-      {r.pair ? (
-        <div className="fields two">
-          {([0, 1] as const).map((i) => (
-            <label key={i} className="field">
-              Комплект {i + 1} · 2 предмета
-              <select
-                aria-label={'Пещерный комплект ' + (i + 1)}
-                value={r.pair![i]}
-                onChange={(e) => {
-                  const pair: [string, string] = [...r.pair!]
-                  pair[i] = e.target.value
-                  edit({ ...r, pair })
-                }}
-              >
-                {c.relics
-                  .filter((s) => s.kind === 'cavern' && s.id !== r.pair![1 - i])
-                  .map((s) => (
-                    <option value={s.id} key={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          ))}
-        </div>
-      ) : (
-        <label className="field">
-          Пещерные реликвии · 4 предмета
-          <select value={r.set4 ?? ''} onChange={(e) => edit({ ...r, set4: e.target.value || null })}>
-            <option value="">Без бонуса комплекта</option>
-            {c.relics
-              .filter((s) => s.kind === 'cavern')
-              .map((s) => (
-                <option value={s.id} key={s.id}>
-                  {s.name}
-                </option>
-              ))}
-          </select>
-        </label>
-      )}
-      <label className="field">
-        Планарные украшения · 2 предмета
-        <select value={r.set2 ?? ''} onChange={(e) => edit({ ...r, set2: e.target.value || null })}>
-          <option value="">Без бонуса комплекта</option>
-          {c.relics
-            .filter((s) => s.kind === 'planar')
-            .map((s) => (
-              <option value={s.id} key={s.id}>
-                {s.name}
-              </option>
-            ))}
-        </select>
-      </label>
-      <div className="fields two">
-        {(Object.keys(r.mainStats) as (keyof Manual['mainStats'])[]).map((k) => (
-          <label className="field" key={k}>
-            {slots[k]}
-            <select
-              value={r.mainStats[k]}
-              onChange={(e) => edit({ ...r, mainStats: { ...r.mainStats, [k]: e.target.value } })}
-            >
-              {MAINS[k].map((s) => (
-                <option key={s} value={s}>
-                  {stats[s]}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
-      </div>
-      <details className="expand" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-        <summary>Дополнительные характеристики</summary>
-        <p>
-          Укажите число усилений. Каждый шаг равен среднему значению для реликвии 5★. Вручную можно задать
-          теоретическую сборку без привязки к отдельным вещам.
-        </p>
-        <div className="fields two">
-          {SUB_STATS.map((k) => (
-            <Numeric
-              key={k}
-              label={stats[k]}
-              unit={'× ' + statValue(k, c.rolls[k])}
-              min={0}
-              max={36}
-              value={r.subStats[k] ?? 0}
-              onChange={(n) => edit({ ...r, subStats: { ...r.subStats, [k]: n || 0 } })}
-            />
-          ))}
-        </div>
-      </details>
-    </>
-  )
-}
-function UnitEditor({
-  c,
-  p,
-  i,
-  update,
-  close,
-}: {
-  c: Catalog
-  p: Profile
-  i: number
-  update: Props['update']
-  close: () => void
-}) {
-  const [m, setM] = useState<Member | undefined>(p.team[i])
-  const [picker, setPicker] = useState(!m)
-  const [query, setQuery] = useState('')
-  const [tab, setTab] = useState<'gear' | 'panel' | 'policy'>('gear')
-  const [fine, editFine] = useState(false)
-  const preview = usePreview(p, i, fine || picker ? undefined : m)
-  const [error, setError] = useState('')
-  const [move, setMove] = useState(i)
-  const char = m && hero(c, m.charId)
-  const choose = (id: string) => {
-    setM(structuredClone(hero(c, id).member))
-    setPicker(false)
-    setQuery('')
-    setError('')
-    setTab('gear')
-  }
-  const match = (s: string) => s.toLowerCase().replaceAll('ё', 'е').trim()
-  const occupied = new Set(p.team.filter((_, index) => i !== index).map((x) => identity(x.charId)))
-  const choices = c.characters.filter(
-    (h) =>
-      !occupied.has(identity(h.id)) &&
-      match([h.name, h.nameEn, elements[h.element], paths[h.path], h.id].join(' ')).includes(match(query)),
-  )
-  function save() {
-    try {
-      const next = replaceMember(p, i, m)
-      if (move !== i) {
-        const [member] = next.team.splice(i, 1)
-        next.team.splice(move, 0, member)
-      }
-      update(validateProfile(next, c))
-      close()
-    } catch (e) {
-      setError(errorText(e))
-    }
-  }
-  if (picker || !m || !char)
-    return (
-      <Modal title="Выбор героя" close={close} wide>
-        <div className="modal-content stack">
-          <label className="search">
-            <Search />
-            <input
-              placeholder="Имя, стихия или путь"
-              aria-label="Поиск героя"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          {!choices.length && (
-            <Notice>
-              Героев не найдено. Проверьте имя или путь. Участники отряда и их другие формы скрыты.
-            </Notice>
-          )}
-          <div className="roster">
-            {choices.map((h) => (
-              <button className="pick" key={h.id} onClick={() => choose(h.id)}>
-                <Avatar id={h.id} size={48} />
-                <span>
-                  {h.name}
-                  <small>
-                    {paths[h.path]} ·{' '}
-                    {h.support === 'tested'
-                      ? 'есть тесты'
-                      : h.support === 'custom'
-                        ? 'частично'
-                        : 'авторазбор'}
-                  </small>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </Modal>
-    )
-  const change = (part: Partial<Member>) => {
-    setError('')
-    setM({ ...m, ...part, ...('lightcone' in part ? { coneSource: undefined } : {}) })
-  }
-  const policy = (changePolicy: Partial<Member['policy']>) =>
-    change({ policy: { ...m.policy, ...changePolicy } })
-  const ex = affinity(m.charId)
-  const stages = m.charId === '1213'
-  const validSteps = validSequence(m.policy.sequence, stages)
-  const basePanel = preview?.data?.equipped
-  const clearGear = () => change({ relics: structuredClone(char.member.relics) })
-  const statsKeys = Object.keys(m.statOverrides)
-  const equipped = c.lightcones.find((l) => l.id === m.lightcone?.id)
-  if (fine)
-    return (
-      <PieceEditor
-        c={c}
-        p={p}
-        m={m}
-        i={i}
-        cancel={() => editFine(false)}
-        apply={(items) => {
-          change({ relics: { items } })
-          editFine(false)
-        }}
-      />
-    )
-  return (
-    <Modal title="Настройка героя" close={close} wide>
-      <div className="modal-content stack">
-        <div className="inline intro">
-          <Avatar id={char.id} size={60} />
-          <div>
-            <h2>{char.name}</h2>
-            <small>
-              {paths[char.path]} · {elements[char.element]} · ур. {m.level ?? 80}
-            </small>
-            {char.guide && (
-              <a className="link" href={char.guide} rel="noreferrer" target="_blank">
-                Гайд Prydwen ↗
-              </a>
-            )}
-          </div>
-          <button className="ghost" onClick={() => setPicker(true)}>
-            Заменить
-          </button>
-        </div>
-        {char.support !== 'tested' && (
-          <Notice>
-            {char.support === 'auto'
-              ? 'Навыки разобраны автоматически. Уникальные механики могут отсутствовать.'
-              : 'Частичная модель. Ротация и условия срабатывания приближённые.'}
-          </Notice>
-        )}
-        <Segments
-          choices={{ gear: 'Сборка', panel: 'Характеристики', policy: 'Ротация' }}
-          value={tab}
-          onChange={setTab}
-        />
-        {tab !== 'policy' && <PreviewBar value={preview} />}
-        {statsKeys.length > 0 && (
-          <Notice>
-            Значения вручную имеют приоритет над экипировкой. Задано полей — {statsKeys.length}.{' '}
-            <button className="link" onClick={() => change({ statOverrides: {} })}>
-              Сбросить
-            </button>
-          </Notice>
-        )}
-        {tab === 'gear' && (
-          <>
-            <div className="inline wrap">
-              <label className="field">
-                Уровень героя
-                <select
-                  aria-label="Уровень героя"
-                  value={m.level ?? 80}
-                  onChange={(e) =>
-                    change({
-                      level: +e.target.value,
-                      inactiveTraces: inactiveAt(+e.target.value, m.inactiveTraces),
-                    })
-                  }
-                >
-                  {levelOptions(70, 80)}
-                </select>
-              </label>
-              <small>После последнего возвышения. Следы с 75-го и 80-го уровня открываются вручную.</small>
-            </div>
-            {hasNovaflare(m.charId) && (
-              <small>
-                В расчёте используются обновлённые способности Novaflare. Проверьте, что в игре включено
-                усиление персонажа.
-              </small>
-            )}
-            {ex && (
-              <div className="stack">
-                <Check
-                  label="Судьбоносный Эйдолон · EX1"
-                  checked={!!m.affinitive}
-                  onChange={(on) => change({ affinitive: on })}
-                />
-                <small>
-                  {m.affinitive == null ? 'Статус неизвестен, считаем выключенным. ' : ''}Не зависит от E0–E6.{' '}
-                  {ex.detail}
-                </small>
-              </div>
-            )}
-            <div className="fields gear-fields">
-              <label className="field">
-                Эйдолон
-                <select
-                  aria-label="Эйдолон"
-                  value={m.eidolon}
-                  onChange={(e) => change({ eidolon: +e.target.value })}
-                >
-                  {levelOptions(0, 6, 'E')}
-                </select>
-              </label>
-              <label className="field">
-                Световой конус
-                <select
-                  aria-label="Световой конус"
-                  value={m.lightcone?.id ?? ''}
-                  onChange={(e) =>
-                    change({ lightcone: e.target.value ? { id: e.target.value, superimposition: 1 } : null })
-                  }
-                >
-                  <option value="">Без конуса</option>
-                  {[true, false].map((active) => (
-                    <optgroup
-                      key={Number(active)}
-                      label={active ? 'Подходят по Пути' : 'Другие Пути · только базовые характеристики'}
-                    >
-                      {c.lightcones
-                        .filter((x) => (x.path === char.path) === active)
-                        .sort((a, b) => b.rarity - a.rarity)
-                        .map((l) => (
-                          <option key={l.id} value={l.id}>
-                            {l.rarity}★ {l.name}
-                          </option>
-                        ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                Наложение
-                <select
-                  value={m.lightcone?.superimposition ?? 1}
-                  disabled={!m.lightcone}
-                  onChange={(e) =>
-                    change({ lightcone: { ...m.lightcone!, superimposition: +e.target.value } })
-                  }
-                >
-                  {levelOptions(1, 5, 'S')}
-                </select>
-              </label>
-              <label className="field">
-                Уровень конуса
-                <select
-                  aria-label="Уровень конуса"
-                  disabled={!m.lightcone}
-                  value={m.lightcone ? coneLevel(m.lightcone) : '80/80'}
-                  onChange={(e) =>
-                    change({
-                      lightcone: wornCone({
-                        ...m.lightcone!,
-                        ...coneLevels.find((x) => x.label === e.target.value)!,
-                      }),
-                    })
-                  }
-                >
-                  {coneLevels.map(({ label }) => (
-                    <option key={label}>{label}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            {equipped &&
-              (equipped.path !== char.path ? (
-                <Notice>
-                  Конус другого Пути. Работают только базовые HP, сила атаки и защита. Способность отключена
-                  при любом наложении.
-                </Notice>
-              ) : (
-                <small>{coneNote(equipped, m.charId)}</small>
-              ))}
-            <details className="expand">
-              <summary>Уровни следов · {Object.values(m.skillLevels).join(' / ')}</summary>
-              <p>Уровни задаются без бонусов эйдолонов. Крупные пассивные следы считаются открытыми.</p>
-              <div className="fields two">
-                {(Object.keys(m.skillLevels) as (keyof Member['skillLevels'])[]).map((k) => (
-                  <label key={k} className="field">
-                    {traceNames[k]}
-                    <select
-                      aria-label={traceNames[k]}
-                      value={m.skillLevels[k]}
-                      onChange={(e) => change({ skillLevels: { ...m.skillLevels, [k]: +e.target.value } })}
-                    >
-                      {levelOptions(1, traceCap(k))}
-                    </select>
-                  </label>
-                ))}
-              </div>
-            </details>
-            <details className="expand scan-fields">
-              <summary>Малые следы · {10 - (m.inactiveTraces?.length ?? 0)} из 10</summary>
-              <small>
-                Включите полученные бонусы. Номера соответствуют узлам 201–210. Для HSR Scanner принята
-                нумерация stat_1…stat_10, сверьте её с игрой.
-              </small>
-              <div className="fields two">
-                {char.minor.map(([key, value], i) => {
-                  const n = i + 1
-                  const inactive = m.inactiveTraces ?? []
-                  return (
-                    <Check
-                      key={n}
-                      label={
-                        n +
-                        ' · ' +
-                        stats[key] +
-                        ' +' +
-                        statValue(key, value) +
-                        (traceLevel(n) > (m.level ?? 80) ? ' · с ур. ' + traceLevel(n) : '')
-                      }
-                      disabled={traceLevel(n) > (m.level ?? 80)}
-                      checked={!inactive.includes(n)}
-                      onChange={(checked) =>
-                        change({
-                          inactiveTraces: checked
-                            ? inactive.filter((x) => x !== n)
-                            : [...inactive, n].sort((a, b) => a - b),
-                        })
-                      }
-                    />
-                  )
-                })}
-              </div>
-              <button
-                className="link"
-                onClick={() =>
-                  change({ inactiveTraces: (m.level ?? 80) < 80 ? inactiveAt(m.level!) : undefined })
-                }
-              >
-                {(m.level ?? 80) < 80 ? 'Открыть доступные малые следы' : 'Открыть все малые следы'}
-              </button>
-            </details>
-            <div className="section-heading">
-              <h3>Реликвии</h3>
-              <button className="link" onClick={() => (m.relics ? change({ relics: null }) : clearGear())}>
-                {m.relics ? 'Снять все' : 'Надеть пример'}
-              </button>
-            </div>
-            <button className="ghost full" onClick={() => editFine(true)}>
-              {m.relics && 'items' in m.relics ? 'Редактировать по слотам' : 'Собрать по предметам'}
-            </button>
-            {m.relics &&
-              ('items' in m.relics ? (
-                <>
-                  <PieceList items={m.relics.items} c={c} />
-                  <button className="ghost" onClick={clearGear}>
-                    Заменить на пример ручной сборки
-                  </button>
-                </>
-              ) : (
-                <ManualEditor c={c} r={m.relics} edit={(r) => change({ relics: r })} />
-              ))}
-          </>
-        )}
-        {tab === 'panel' && (
-          <>
-            <p>
-              Для точного ввода укажите характеристики до боя. В пустых полях серым показаны значения текущей
-              экипировки. Восстановление энергии указывается сверх базовых 100%.
-            </p>
-            {preview?.data && <PanelSources data={preview.data} />}
-            <div className="fields two">
-              {(
-                [
-                  'atk',
-                  'hp',
-                  'def',
-                  'spd',
-                  'critRate',
-                  'critDmg',
-                  'breakEffect',
-                  'elementDmg',
-                  'effectHitRate',
-                  'effectRes',
-                  'energyRegen',
-                  'elation',
-                ] as const
-              ).map((k) => {
-                const scale = flat(k) ? 1 : 100
-                const max =
-                  (
-                    {
-                      spd: 500,
-                      atk: 20000,
-                      hp: 50000,
-                      def: 20000,
-                      critRate: 300,
-                      energyRegen: 200,
-                      effectHitRate: 500,
-                      effectRes: 500,
-                    } as Record<string, number>
-                  )[k] || 1000
-                return (
-                  <Numeric
-                    label={stats[k]}
-                    key={k}
-                    step={0.01}
-                    value={m.statOverrides[k] != null ? m.statOverrides[k]! * scale : undefined}
-                    min={flat(k) ? 1 : k === 'elementDmg' ? -90 : 0}
-                    max={max}
-                    hint={basePanel ? fmt(basePanel[k] * scale, 2) : 'Авто'}
-                    unit={scale === 100 ? '%' : ''}
-                    onChange={(n) => {
-                      const so = { ...m.statOverrides }
-                      if (n === undefined) delete so[k]
-                      else so[k] = n / scale
-                      change({ statOverrides: so })
-                    }}
-                  />
-                )
-              })}
-            </div>
-          </>
-        )}
-        {tab === 'policy' && (
-          <>
-            <label className="field">
-              Стратегия
-              <select
-                aria-label="Стратегия"
-                value={m.policy.mode}
-                onChange={(e) => {
-                  const mode = e.target.value as Member['policy']['mode']
-                  policy({
-                    mode,
-                    ...(!validSteps && { sequence: 'EAA' }),
-                    ...(mode === 'priority' &&
-                      !m.policy.rules && { rules: [firstRule], fallback: 'A' as const }),
-                  })
-                }}
-              >
-                <option value="auto">Автоматический поиск</option>
-                <option value="basicOnly">Базовая атака</option>
-                <option value="skillFirst">
-                  {stages ? 'Максимальное доступное усиление' : 'Навык при наличии очков'}
-                </option>
-                <option value="sequence">Своя цепочка</option>
-                <option value="priority">Правила приоритета</option>
-              </select>
-            </label>
-            {m.policy.mode === 'priority' && <Priority value={m.policy} edit={policy} stages={stages} />}
-            {m.policy.mode === 'sequence' && (
-              <>
-                <label className="field">
-                  Цепочка действий
-                  <input
-                    value={m.policy.sequence}
-                    maxLength={maxSteps * 4 + 1}
-                    aria-invalid={!validSteps}
-                    spellCheck={false}
-                    onChange={(e) =>
-                      policy({
-                        sequence: e.target.value
-                          .toUpperCase()
-                          .replace(/\s/g, '')
-                          .replaceAll('А', 'A')
-                          .replaceAll('Е', 'E'),
-                      })
-                    }
-                  />
-                </label>
-                {!validSteps ? (
-                  <small role="alert">
-                    Введите от 1 до {maxSteps} действий.{' '}
-                    {stages ? 'Доступны A, A+, A++, A+++ и E.' : 'Доступны A и E.'}
-                  </small>
-                ) : (
-                  <small>
-                    {sequenceSteps(m.policy.sequence).length} / {maxSteps} · Повтор по кругу
-                  </small>
-                )}
-                <small>
-                  A — базовая атака, E — {stages ? 'максимальное доступное усиление' : 'навык'}. Без очков
-                  вместо E используется A. Каждый выбор внутри хода сдвигает цепочку. Сверхспособности и
-                  автоматические атаки её не сдвигают.
-                </small>
-              </>
-            )}
-            {stages && (m.policy.mode === 'priority' || m.policy.mode === 'sequence') && (
-              <small>
-                A+, A++ и A+++ задают точную ступень усиления. Если очков навыков и Чешуй дракона не хватит,
-                герой использует A.
-              </small>
-            )}
-            <label className="field">
-              Сверхспособность
-              <select
-                value={m.policy.ultMode}
-                onChange={(e) => policy({ ultMode: e.target.value as Member['policy']['ultMode'] })}
-              >
-                <option value="asap">При готовности</option>
-                <option value="auto">Подобрать момент</option>
-                <option value="beforeEnemy">Перед ходом противника</option>
-                <option value="afterTurn">После своего хода</option>
-                <option value="off">Не использовать</option>
-              </select>
-            </label>
-            {m.policy.ultMode === 'beforeEnemy' && (
-              <small>
-                Один раз непосредственно перед запланированным ходом цели. Если противник задержан, новый
-                момент зависит от обновлённой шкалы. Для контратак включите входящие атаки.
-              </small>
-            )}
-            {m.policy.ultMode === 'asap' && (
-              <small>
-                Если энергия заполнилась от действия героя, сверхспособность можно вставить до окончания его
-                усилений и дополнительного хода Зеле.
-              </small>
-            )}
-            {m.policy.ultMode === 'afterTurn' && (
-              <small>
-                После завершения собственного хода, если хватает энергии. Между ходами ресурс сохраняется.
-              </small>
-            )}
-            <label className="field">
-              Цель усилений
-              <select
-                value={m.policy.buffTarget || ''}
-                onChange={(e) => policy({ buffTarget: e.target.value || null })}
-              >
-                <option value="">Автоматически</option>
-                {p.team
-                  .filter((_, j) => j !== i)
-                  .map((t) => (
-                    <option key={t.charId} value={t.charId}>
-                      {hero(c, t.charId).name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            {preview?.data?.support && (
-              <small>
-                {supportLabel(c, preview.data.support)}.{' '}
-                {preview.data.support.kind === 'preference'
-                  ? 'Кирена также учитывает уже выданные Оды.'
-                  : preview.data.support.auto
-                    ? 'Экипировка может изменить выбор. Чтобы сохранить цель при подборе, выберите союзника вручную.'
-                    : null}
-              </small>
-            )}
-            {char.support !== 'tested' && (
-              <label className="field">
-                Бонус-атаки за ход при авторазборе
-                <select
-                  value={m.policy.fuaPerTurn ?? ''}
-                  onChange={(e) =>
-                    policy({ fuaPerTurn: e.target.value === '' ? null : Number(e.target.value) })
-                  }
-                >
-                  <option value="">По умолчанию</option>
-                  {levelOptions(0, 3)}
-                </select>
-              </label>
-            )}
-            <div className="inline spread">
-              <b>Место в отряде · {move + 1}</b>
-              <div className="inline">
-                <button
-                  disabled={!move}
-                  className="ghost"
-                  aria-label="Передвинуть выше"
-                  onClick={() => setMove(move - 1)}
-                >
-                  <ArrowUp />
-                </button>
-                <button
-                  className="ghost"
-                  disabled={move >= Math.max(p.team.length - 1, i)}
-                  aria-label="Передвинуть ниже"
-                  onClick={() => setMove(move + 1)}
-                >
-                  <ArrowDown />
-                </button>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-      <footer>
-        {error && <Notice alert>{error}</Notice>}
-        <div className="inline spread">
-          {p.team.length > 1 && p.team[i] ? (
-            <button
-              className="link danger"
-              onClick={() => {
-                update(replaceMember(p, i))
-                close()
-              }}
-            >
-              <Trash2 />
-              Убрать из отряда
-            </button>
-          ) : (
-            <span />
-          )}
-          <button className="primary" disabled={!validSteps} onClick={save}>
-            Готово
-          </button>
-        </div>
-      </footer>
-    </Modal>
   )
 }
 function FightEditor({ p, c, close, update }: Props & { close: () => void }) {
@@ -1126,19 +394,38 @@ function FightEditor({ p, c, close, update }: Props & { close: () => void }) {
   )
 }
 export function Setup({
+  inventory,
   p,
   c,
   presets,
   update,
   load,
-}: { presets: Preset[]; load: (p: Profile) => void } & Props) {
+  fight,
+  setFight,
+}: {
+  presets: Preset[]
+  load: (p: Profile) => void
+  fight: boolean
+  setFight: (open: boolean) => void
+} & Props) {
   const [edit, setEdit] = useState<number | null>(null)
-  const [fight, setFight] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const [pickError, setPickError] = useState('')
+  const pool = useMemo(() => c.characters.map((h) => h.member), [c])
+  const owned = useMemo(() => (inventory ? scanTeams(c, inventory).available : undefined), [c, inventory])
+  function pick(team: Member[]) {
+    try {
+      update(validateProfile(withTeam(p, team), c))
+      setPicking(false)
+    } catch (e) {
+      setPickError(errorText(e))
+    }
+  }
   const [expand, expandFight] = useState(false)
   const current = presets.findIndex((x) => JSON.stringify(x.profile) === JSON.stringify(p))
   return (
-    <aside className="stack setup">
-      <section className="card">
+    <div className="setup">
+      <section className="card" id="setup-team" tabIndex={-1}>
         <div className="section-heading">
           <h3>
             <UsersRound />
@@ -1146,21 +433,30 @@ export function Setup({
           </h3>
           <small>{p.team.length} / 4</small>
         </div>
-        <select
-          className="preset"
-          aria-label="Пример отряда"
-          value={current}
-          onChange={(e) => load(structuredClone(presets[+e.target.value].profile))}
-        >
-          <option disabled value={-1}>
-            Свой отряд
-          </option>
-          {presets.map((x, i) => (
-            <option value={i} key={x.name}>
-              {x.name}
-            </option>
-          ))}
-        </select>
+        <div className="setup-pickers">
+          <button
+            className="primary"
+            onClick={() => {
+              setPickError('')
+              setPicking(true)
+            }}
+          >
+            <UsersRound size={17} />
+            Выбрать героев
+          </button>
+          <PresetPicker c={c} presets={presets} current={current} load={load} />
+        </div>
+        {picking && (
+          <HeroPicker
+            c={c}
+            pool={pool}
+            initial={p.team}
+            owned={owned}
+            error={pickError}
+            apply={pick}
+            close={() => setPicking(false)}
+          />
+        )}
         {presets[current]?.note && (
           <details className="preset-help" key={current}>
             <summary>Как работает отряд</summary>
@@ -1221,7 +517,7 @@ export function Setup({
         </span>
         <SlidersHorizontal />
       </button>
-      <section className={'card stack fight' + (expand ? ' show' : '')}>
+      <section id="setup-fight" tabIndex={-1} className={'card stack fight' + (expand ? ' show' : '')}>
         <div className="section-heading">
           <h3>
             <Crosshair />
@@ -1355,8 +651,29 @@ export function Setup({
           </button>
         )}
       </section>
-      {edit !== null && <UnitEditor p={p} c={c} i={edit} update={update} close={() => setEdit(null)} />}
+      {edit !== null && (
+        <Suspense
+          fallback={
+            <Modal title="Настройка героя" close={() => setEdit(null)} wide>
+              <div className="modal-content" role="status">
+                Загрузка редактора…
+              </div>
+            </Modal>
+          }
+        >
+          <UnitEditor
+            inventory={inventory}
+            pool={pool}
+            owned={owned}
+            p={p}
+            c={c}
+            i={edit}
+            update={update}
+            close={() => setEdit(null)}
+          />
+        </Suspense>
+      )}
       {fight && <FightEditor p={p} c={c} update={update} close={() => setFight(false)} />}
-    </aside>
+    </div>
   )
 }

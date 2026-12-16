@@ -6,6 +6,7 @@ RUN npm ci --ignore-scripts --no-fund --no-audit
 COPY index.html tsconfig.json playwright.config.ts vite.config.ts ./
 COPY shared ./shared
 COPY web ./web
+COPY examples/rc-1.27/demo-8.json ./examples/rc-1.27/demo-8.json
 COPY public ./public
 RUN npm run build
 

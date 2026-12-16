@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useId, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, useId, type ReactNode } from 'react'
 import { X, Flame, Wind, Atom, Zap, Snowflake, Sun, Orbit, Info } from 'lucide-react'
 import { type ElementKey, elements } from './domain'
 export function Avatar({ id, size = 40 }: { id: string; size?: number }) {
@@ -24,7 +24,7 @@ export function Element({ id, size = 15 }: { id: ElementKey; size?: number }) {
     Imaginary: Sun,
   }[id]
   return (
-    <span className={'element ' + id} title={elements[id]} aria-label={elements[id]}>
+    <span role="img" className={'element ' + id} title={elements[id]} aria-label={elements[id]}>
       <Icon size={size} />
     </span>
   )
@@ -51,7 +51,8 @@ export function Modal({
   wide?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  // Close while the native dialog is still attached so focus returns to its trigger.
+  useLayoutEffect(() => {
     const el = ref.current!
     el.showModal()
     const previous = document.body.style.overflow

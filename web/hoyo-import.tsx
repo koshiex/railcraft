@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { caps, coneLevel } from '../shared/progression.js'
 import { adjustHoYoLab, rosterChanges } from '../shared/hoyolab.js'
 import { chronicleURL } from '../shared/hoyolab/protocol.js'
-import { hero, writeFile, type Inventory, type Catalog } from './domain'
+import { hero, elements, paths, writeFile, type Inventory, type Catalog } from './domain'
 import type { Invitation } from './hoyo-connection'
 import { Avatar } from './ui'
 import './hoyo.css'
@@ -121,8 +121,14 @@ export function HoyoSource({ open, toggle, connect, cancel, invitation, problem 
 }
 export function matchesHero(c: Catalog, id: string, query: string) {
   const h = hero(c, id)
-  const q = query.trim().toLowerCase()
-  return !q || [h?.name, h?.nameEn, id].some((key) => key?.toLowerCase().includes(q))
+  const normalize = (key: string) => key.trim().toLowerCase().replaceAll('ё', 'е')
+  const q = normalize(query)
+  return (
+    !q ||
+    [h?.name, h?.nameEn, id, h && elements[h.element], h && paths[h.path]].some(
+      (key) => key && normalize(key).includes(q),
+    )
+  )
 }
 export function HeroSearch({
   label,
@@ -150,9 +156,10 @@ type HoyoPreviewProps = {
   inventory: Inventory
   c: Catalog
   previous?: Inventory
+  focusOnLoad?: boolean
   onChange: (v: Inventory) => void
 }
-export function HoyoPreview({ inventory, c, previous, onChange }: HoyoPreviewProps) {
+export function HoyoPreview({ inventory, c, previous, onChange, focusOnLoad = true }: HoyoPreviewProps) {
   const h = inventory.hoyo
   const old = previous?.hoyo?.snapshot
   const latest = h?.snapshot
@@ -163,7 +170,7 @@ export function HoyoPreview({ inventory, c, previous, onChange }: HoyoPreviewPro
   const [all, showAll] = useState(false)
   const [query, filter] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
-  const focusPreview = useRef(inventory.hoyo?.snapshot !== previous?.hoyo?.snapshot)
+  const focusPreview = useRef(focusOnLoad && inventory.hoyo?.snapshot !== previous?.hoyo?.snapshot)
   useEffect(() => {
     if (!focusPreview.current) return
     heading.current?.focus({ preventScroll: true })
@@ -232,7 +239,7 @@ export function HoyoPreview({ inventory, c, previous, onChange }: HoyoPreviewPro
           </label>
         )}
         {!display.length && <small>Карточек с этим именем или ID нет.</small>}
-        <ul>
+        <ul tabIndex={0} aria-label="Карточки HoYoLAB">
           {display.map((m) => {
             const i = m.index
             const ch = hero(c, m.id)
